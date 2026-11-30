@@ -1,4 +1,5 @@
 import { listItems, fromForm } from "./quizedit.js";
+import { createStatsPanel } from "./statsui.js";
 
 const el = (tag, props = {}, ...kids) => {
   const n = document.createElement(tag);
@@ -10,9 +11,10 @@ const el = (tag, props = {}, ...kids) => {
 // The admin panel in the pause menu. DOM only, textContent only.
 // accounts, user: who is logged in. Every action asks `accounts.can` again, so hiding a tab is never the only guard.
 // current(): { quiz, spells } of the live data. quizStore: from createQuizStore. onSaved(): re-applies the edits to the game.
-export function createAdminPanel(root, { accounts, user, current, quizStore, onSaved }) {
+export function createAdminPanel(root, { accounts, user, current, quizStore, onSaved, progress }) {
   const unread = () => accounts.notices(user).filter((n) => !n.read).length;
   let tab = unread() ? "players" : "quiz"; // new registrations come first
+  let viewing = ""; // id of the player whose progress is open
   let sel = 0; // index in listItems
   let msg = { text: "", err: false };
   const say = (text, err = false) => { msg = { text, err }; };
@@ -90,7 +92,17 @@ export function createAdminPanel(root, { accounts, user, current, quizStore, onS
         say(w.ok ? `${r.name} is now ${r.active ? "deactivated" : "active"}.` : w.error, !w.ok);
         render();
       };
-      out.push(el("div", { className: "ad-row" }, el("span", { className: "ad-name", textContent: `${r.name} (${r.active ? "active" : "deactivated"})` }), b));
+      const v = el("button", { type: "button", textContent: viewing === r.id ? "Hide progress" : "View progress" });
+      v.setAttribute("aria-expanded", String(viewing === r.id));
+      v.onclick = () => { viewing = viewing === r.id ? "" : r.id; say(""); render(); };
+      out.push(el("div", { className: "ad-row" }, el("span", { className: "ad-name", textContent: `${r.name} (${r.active ? "active" : "deactivated"})` }), v, b));
+      if (viewing === r.id) {
+        const box = el("div", { className: "ad-prog" });
+        const rowsOf = progress(r.id);
+        if (rowsOf) createStatsPanel(box, () => rowsOf).render();
+        else box.append(el("p", { textContent: `${r.name} has not saved any progress yet.` }));
+        out.push(box);
+      }
     }
     return out;
   }

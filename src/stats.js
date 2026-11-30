@@ -13,6 +13,18 @@ export const fmtTime = (s) => {
 };
 export const fmtDist = (m) => (m >= 1000 ? `${(m / 1000).toFixed(2)} km` : `${Math.round(m)} m`);
 
+// The counters of any account, for the admin to look at. Zeros when there are none.
+export function readStats(id, store) {
+  const data = Object.fromEntries(FIELDS.map((f) => [f, 0]));
+  try {
+    const raw = JSON.parse((store ?? globalThis.localStorage).getItem(`${base}.${String(id).toLowerCase()}`));
+    for (const f of FIELDS) if (raw && Number.isFinite(raw[f]) && raw[f] >= 0) data[f] = raw[f];
+  } catch {
+    /* unreadable: show zeros */
+  }
+  return data;
+}
+
 // `store` is for tests. Touching localStorage can throw, so it stays inside try.
 export function createStats(store) {
   const disk = () => store ?? globalThis.localStorage;

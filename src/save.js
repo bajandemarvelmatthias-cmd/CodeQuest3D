@@ -3,7 +3,8 @@ export const SLOTS = 3; // checkpoint slots per account
 let user = ""; // set after login: every account gets its own autosave and checkpoints. Empty keeps the old single key.
 export const getUser = () => user;
 export const setUser = (name) => { user = String(name || "").toLowerCase(); };
-const key = (extra = "") => (user ? `${KEY}.${user}` : KEY) + extra;
+const keyFor = (u, extra = "") => (u ? `${KEY}.${u}` : KEY) + extra;
+const key = (extra = "") => keyFor(user, extra);
 const VERSION = 1; // bump when the state shape changes; old saves are then ignored, not migrated
 
 const isMap = (o, ok) => !!o && typeof o === "object" && !Array.isArray(o) && Object.values(o).every((v) => ok(v));
@@ -29,9 +30,12 @@ export function save(state, store) {
   }
 }
 
-export function load(store) {
+// The autosave of any account, for the admin to look at. Read only.
+export const loadFor = (id, store) => load(store, String(id).toLowerCase());
+
+export function load(store, id) {
   try {
-    const raw = (store ?? globalThis.localStorage).getItem(key());
+    const raw = (store ?? globalThis.localStorage).getItem(id === undefined ? key() : keyFor(id));
     if (!raw) return null;
     const d = JSON.parse(raw);
     return d && d.version === VERSION ? clean(d.state) : null;
@@ -78,16 +82,3 @@ export function loadCheckpoint(slot, store) {
 
 // One entry per slot, null when empty.
 export const listCheckpoints = (store) => Array.from({ length: SLOTS }, (_, i) => loadCheckpoint(i, store));
-
-// Deletes everything the current account owns: autosave, checkpoints and stats. Call before setUser("").
-// shortcut: the stats key is spelled out here to avoid a circular import with stats.js, keep the two in step.
-export function wipeUser(store) {
-  if (!user) return false;
-  const disk = store ?? globalThis.localStorage;
-  try {
-    for (const k of [key(), ...Array.from({ length: SLOTS }, (_, i) => key(`.cp${i}`)), `codequest3d.stats.${user}`]) disk.removeItem(k);
-    return true;
-  } catch {
-    return false;
-  }
-}

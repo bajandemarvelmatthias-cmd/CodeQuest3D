@@ -8,11 +8,11 @@ import { loadModels } from "./models.js";
 import { createGame, replaceTokens } from "./game.js";
 import { createFlow, hudLine } from "./flow.js";
 import { createUI } from "./ui.js";
-import { save, load, clear, setUser, saveCheckpoint, loadCheckpoint, listCheckpoints } from "./save.js";
+import { save, load, loadFor, clear, setUser, saveCheckpoint, loadCheckpoint, listCheckpoints } from "./save.js";
 import { createAccounts } from "./accounts.js";
 import { createQuizStore, pristine, applyEdits } from "./quizedit.js";
 import { createAdminPanel } from "./adminui.js";
-import { createStats, fmtTime, fmtDist } from "./stats.js";
+import { createStats, readStats, fmtTime, fmtDist } from "./stats.js";
 import { createStatsPanel } from "./statsui.js";
 import { createCheckpointPanel } from "./checkpointui.js";
 import { defaults, loadSettings, saveSettings, textMs, HEROES } from "./settings.js";
@@ -516,6 +516,8 @@ async function start() {
       current: () => ({ quiz: data.quiz, spells: data.boss.spells }),
       quizStore,
       onSaved: () => applyEdits(base, data, quizStore.load()),
+      // The saved game and the counters of one player, or null when the player has not saved yet.
+      progress: (id) => { const st = loadFor(id); return st ? progressRows(st, readStats(id)) : null; },
     }).render();
     document.getElementById("dashboard").hidden = false;
     document.getElementById("admin-out").onclick = () => {
@@ -527,48 +529,15 @@ async function start() {
   stats = createStats();
   jumpBase = stats.data.jumps;
   addEventListener("beforeunload", () => stats?.flush());
-  const pct = (a, b) => (a + b ? `${Math.round((a / (a + b)) * 100)}%` : "none yet");
   const statsPanel = createStatsPanel(document.getElementById("stats-panel"), () => {
-    const st = game.state;
-    const d = stats.data;
-    const solved = vr(st, 1);
-    const wrong = vr(st, 4);
-    const boss = sw(st, 7) ? "Lord Glitch defeated" : sw(st, 8) ? "Lord Glitch won" : sw(st, 6) ? "Ready to fight" : "Not yet reached";
     const slots = listCheckpoints().filter(Boolean).length;
     return [
-      { head: "Quest" },
-      ["Objective", objective(st)],
-      ["Score", String(score(st))],
-      ["Source fragments", `${fragments(st)} of 3`],
-      ["Questions solved", String(solved)],
-      ["Wrong answers", String(wrong)],
-      ["Quiz accuracy", pct(solved, wrong)],
-      ["Bugs fixed", String(vr(st, 5))],
-      ["Wrong bug fixes", String(vr(st, 6))],
-      ["Bug accuracy", pct(vr(st, 5), vr(st, 6))],
-      ["Lord Glitch", boss],
-      ["Boss spells missed", String(vr(st, 7))],
-      { head: "Journey" },
-      ["Distance walked", fmtDist(d.walked)],
-      ["Distance run", fmtDist(d.ran)],
-      ["Total distance", fmtDist(d.walked + d.ran)],
-      ["Highest point climbed", `${d.highest.toFixed(1)} m`],
-      ["Jumps", String(d.jumps)],
-      ["Villagers talked to", String(d.talks)],
-      ["Doors entered", String(d.doors)],
-      { head: "Time" },
-      ["Time played", fmtTime(d.play)],
-      ["Time sprinting", fmtTime(d.sprint)],
-      ["Torch lit", fmtTime(d.torch)],
-      ["After dark", fmtTime(d.night)],
-      ["Out in the rain", fmtTime(d.rain)],
-      ["Lost in the fog", fmtTime(d.fog)],
-      ["Sessions", String(d.sessions)],
+      ...progressRows(game.state, stats.data),
       { head: "Account" },
       ["Player", accounts.displayName(user)],
       ["Character", settings.hero],
-      ["Checkpoints saved", String(d.cpSaves)],
-      ["Checkpoints loaded", String(d.cpLoads)],
+      ["Checkpoints saved", String(stats.data.cpSaves)],
+      ["Checkpoints loaded", String(stats.data.cpLoads)],
       ["Slots in use", `${slots} of 3`],
     ];
   });
@@ -612,6 +581,44 @@ async function start() {
   playing = true;
   document.getElementById("radar-box").hidden = false;
   syncPause(); // shows the menu: the first click on Resume locks the pointer
+}
+
+const pct = (a, b) => (a + b ? `${Math.round((a / (a + b)) * 100)}%` : "none yet");
+// Quest, Journey and Time rows from a game state and its lifetime counters. Used by the player's Stats and the admin's player view.
+function progressRows(st, d) {
+  const solved = vr(st, 1);
+  const wrong = vr(st, 4);
+  const boss = sw(st, 7) ? "Lord Glitch defeated" : sw(st, 8) ? "Lord Glitch won" : sw(st, 6) ? "Ready to fight" : "Not yet reached";
+  return [
+    { head: "Quest" },
+    ["Objective", objective(st)],
+    ["Score", String(score(st))],
+    ["Source fragments", `${fragments(st)} of 3`],
+    ["Questions solved", String(solved)],
+    ["Wrong answers", String(wrong)],
+    ["Quiz accuracy", pct(solved, wrong)],
+    ["Bugs fixed", String(vr(st, 5))],
+    ["Wrong bug fixes", String(vr(st, 6))],
+    ["Bug accuracy", pct(vr(st, 5), vr(st, 6))],
+    ["Lord Glitch", boss],
+    ["Boss spells missed", String(vr(st, 7))],
+    { head: "Journey" },
+    ["Distance walked", fmtDist(d.walked)],
+    ["Distance run", fmtDist(d.ran)],
+    ["Total distance", fmtDist(d.walked + d.ran)],
+    ["Highest point climbed", `${d.highest.toFixed(1)} m`],
+    ["Jumps", String(d.jumps)],
+    ["Villagers talked to", String(d.talks)],
+    ["Doors entered", String(d.doors)],
+    { head: "Time" },
+    ["Time played", fmtTime(d.play)],
+    ["Time sprinting", fmtTime(d.sprint)],
+    ["Torch lit", fmtTime(d.torch)],
+    ["After dark", fmtTime(d.night)],
+    ["Out in the rain", fmtTime(d.rain)],
+    ["Lost in the fog", fmtTime(d.fog)],
+    ["Sessions", String(d.sessions)],
+  ];
 }
 
 start().catch((e) => {
