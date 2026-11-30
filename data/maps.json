@@ -1,0 +1,82 @@
+[
+  {
+    "id": 1,
+    "name": "House 1",
+    "width": 17,
+    "height": 13,
+    "bgm": null,
+    "bgs": null
+  },
+  {
+    "id": 2,
+    "name": "Village 1",
+    "width": 30,
+    "height": 30,
+    "bgm": null,
+    "bgs": null
+  },
+  {
+    "id": 3,
+    "name": "Inn",
+    "width": 20,
+    "height": 17,
+    "bgm": null,
+    "bgs": null
+  },
+  {
+    "id": 4,
+    "name": "Chief’s House 1F",
+    "width": 20,
+    "height": 17,
+    "bgm": null,
+    "bgs": null
+  },
+  {
+    "id": 5,
+    "name": "Chief’s House 2F",
+    "width": 20,
+    "height": 17,
+    "bgm": null,
+    "bgs": null
+  },
+  {
+    "id": 6,
+    "name": "Bar",
+    "width": 17,
+    "height": 13,
+    "bgm": null,
+    "bgs": null
+  },
+  {
+    "id": 7,
+    "name": "Weapon & Armor Shop",
+    "width": 17,
+    "height": 13,
+    "bgm": null,
+    "bgs": null
+  },
+  {
+    "id": 8,
+    "name": "House 2",
+    "width": 17,
+    "height": 13,
+    "bgm": null,
+    "bgs": null
+  },
+  {
+    "id": 9,
+    "name": "Item Shop",
+    "width": 17,
+    "height": 13,
+    "bgm": null,
+    "bgs": null
+  },
+  {
+    "id": 10,
+    "name": "Cutscene",
+    "width": 17,
+    "height": 13,
+    "bgm": null,
+    "bgs": null
+  }
+]

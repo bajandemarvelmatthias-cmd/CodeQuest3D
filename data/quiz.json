@@ -1,0 +1,1220 @@
+[
+  {
+    "id": "guard-boole-concept",
+    "npc": "Guard Boole",
+    "map": 2,
+    "kind": "concept",
+    "intro": [
+      {
+        "speaker": "Guard Boole",
+        "face": "People1",
+        "faceIndex": 6,
+        "lines": [
+          "Halt! The bridge is closed.",
+          "Only travelers with 10 gold may cross."
+        ]
+      },
+      {
+        "speaker": "Guard Boole",
+        "face": "People1",
+        "faceIndex": 6,
+        "lines": [
+          "Which keyword runs the other path",
+          "when the condition is false?"
+        ]
+      },
+      {
+        "speaker": "",
+        "face": "",
+        "faceIndex": 0,
+        "lines": [
+          "// Java",
+          "if (gold >= 10) { cross(); }",
+          "__ { turnBack(); }"
+        ]
+      }
+    ],
+    "options": [
+      "for",
+      "while",
+      "else",
+      "return"
+    ],
+    "answer": 2,
+    "points": 10,
+    "wrongVar": 4,
+    "right": [
+      {
+        "speaker": "",
+        "face": "",
+        "faceIndex": 0,
+        "lines": [
+          "Correct! +10 points"
+        ]
+      }
+    ],
+    "wrong": [
+      {
+        "speaker": "",
+        "face": "",
+        "faceIndex": 0,
+        "lines": [
+          "Incorrect! The correct answer is:",
+          "else",
+          "(else runs when the if condition is false.)"
+        ]
+      }
+    ],
+    "after": [
+      {
+        "t": "var",
+        "id": 1,
+        "op": "add",
+        "n": 1
+      },
+      {
+        "t": "common",
+        "id": 1
+      },
+      {
+        "t": "text",
+        "speaker": "Guard Boole",
+        "face": "People1",
+        "faceIndex": 6,
+        "lines": [
+          "You may pass, \\N[1]!"
+        ]
+      },
+      {
+        "t": "self",
+        "ch": "A",
+        "on": true
+      }
+    ]
+  },
+  {
+    "id": "guard-boole-bug",
+    "npc": "Guard Boole",
+    "map": 2,
+    "kind": "bug",
+    "intro": [
+      {
+        "speaker": "Guard Boole",
+        "face": "People1",
+        "faceIndex": 6,
+        "lines": [
+          "Travelers with 10 gold or MORE may cross."
+        ]
+      },
+      {
+        "speaker": "Guard Boole",
+        "face": "People1",
+        "faceIndex": 6,
+        "lines": [
+          "But a traveler with exactly 10 gold ",
+          "was turned away!"
+        ]
+      },
+      {
+        "speaker": "Guard Boole",
+        "face": "People1",
+        "faceIndex": 6,
+        "lines": [
+          "# Python",
+          "if gold > 10:",
+          "    cross()"
+        ]
+      }
+    ],
+    "options": [
+      "Missing else",
+      "> should be >=",
+      "Missing colon",
+      "gold should be a string"
+    ],
+    "answer": 1,
+    "points": 15,
+    "wrongVar": 6,
+    "right": [
+      {
+        "speaker": "",
+        "face": "",
+        "faceIndex": 0,
+        "lines": [
+          "Bug fixed! + 15 points"
+        ]
+      }
+    ],
+    "wrong": [
+      {
+        "speaker": "",
+        "face": "",
+        "faceIndex": 0,
+        "lines": [
+          "Not quite! The bug is:",
+          "> should be >=",
+          "> skips exactly 10. >= includes it."
+        ]
+      }
+    ],
+    "after": [
+      {
+        "t": "var",
+        "id": 5,
+        "op": "add",
+        "n": 1
+      },
+      {
+        "t": "common",
+        "id": 2
+      },
+      {
+        "t": "text",
+        "speaker": "Guard Boole",
+        "face": "People1",
+        "faceIndex": 6,
+        "lines": [
+          "You may pass, \\N[1]!"
+        ]
+      },
+      {
+        "t": "self",
+        "ch": "B",
+        "on": true
+      }
+    ]
+  },
+  {
+    "id": "ferryman-iter-concept",
+    "npc": "Ferryman Iter",
+    "map": 2,
+    "kind": "concept",
+    "intro": [
+      {
+        "speaker": "Ferryman Iter",
+        "face": "People1",
+        "faceIndex": 2,
+        "lines": [
+          "My ferry must cross the river",
+          "again and again."
+        ]
+      },
+      {
+        "speaker": "Ferryman Iter",
+        "face": "People1",
+        "faceIndex": 2,
+        "lines": [
+          "The ferry must cross exactly 5 times.",
+          "Which number completes the loop?"
+        ]
+      },
+      {
+        "speaker": "",
+        "face": "",
+        "faceIndex": 0,
+        "lines": [
+          "// Java",
+          "for (int i = 0; i <__; i++)"
+        ]
+      }
+    ],
+    "options": [
+      "5",
+      "6",
+      "4",
+      "0"
+    ],
+    "answer": 0,
+    "points": 10,
+    "wrongVar": 4,
+    "right": [
+      {
+        "speaker": "",
+        "face": "",
+        "faceIndex": 0,
+        "lines": [
+          "Correct! +10 points"
+        ]
+      }
+    ],
+    "wrong": [
+      {
+        "speaker": "",
+        "face": "",
+        "faceIndex": 0,
+        "lines": [
+          "Incorrect! The correct answer is:",
+          "5",
+          "i runs 0, 1, 2, 3, 4, which is 5 times."
+        ]
+      }
+    ],
+    "after": [
+      {
+        "t": "var",
+        "id": 1,
+        "op": "add",
+        "n": 1
+      },
+      {
+        "t": "common",
+        "id": 1
+      },
+      {
+        "t": "text",
+        "speaker": "",
+        "face": "",
+        "faceIndex": 0,
+        "lines": [
+          "Go on, \\N[1]!",
+          "Visit the Item Shop to learn about variables."
+        ]
+      },
+      {
+        "t": "self",
+        "ch": "A",
+        "on": true
+      }
+    ]
+  },
+  {
+    "id": "ferryman-iter-bug",
+    "npc": "Ferryman Iter",
+    "map": 2,
+    "kind": "bug",
+    "intro": [
+      {
+        "speaker": "Ferryman Iter",
+        "face": "People1",
+        "faceIndex": 2,
+        "lines": [
+          "My ferry never stops crossing!",
+          "Here is my Python code."
+        ]
+      },
+      {
+        "speaker": "",
+        "face": "",
+        "faceIndex": 0,
+        "lines": [
+          "# Python",
+          "x = 5",
+          "while x > 0:",
+          "    cross_river()"
+        ]
+      }
+    ],
+    "options": [
+      "x should start at 0",
+      "while should be if",
+      "Missing colon",
+      "x never decreases (needs x -= 1)"
+    ],
+    "answer": 3,
+    "points": 15,
+    "wrongVar": 6,
+    "right": [
+      {
+        "speaker": "",
+        "face": "",
+        "faceIndex": 0,
+        "lines": [
+          "Bug fixed! +15 points"
+        ]
+      }
+    ],
+    "wrong": [
+      {
+        "speaker": "",
+        "face": "",
+        "faceIndex": 0,
+        "lines": [
+          "Not quite! The bug is:",
+          "Infinite loop",
+          "x never changes, so the loop never ends. Add x -= 1."
+        ]
+      }
+    ],
+    "after": [
+      {
+        "t": "var",
+        "id": 5,
+        "op": "add",
+        "n": 1
+      },
+      {
+        "t": "common",
+        "id": 2
+      },
+      {
+        "t": "text",
+        "speaker": "",
+        "face": "",
+        "faceIndex": 0,
+        "lines": [
+          "Go on, \\N[1]!",
+          "Visit the Item Shop to learn about variables."
+        ]
+      },
+      {
+        "t": "self",
+        "ch": "B",
+        "on": true
+      }
+    ]
+  },
+  {
+    "id": "farmer-var-concept",
+    "npc": "Farmer Var",
+    "map": 2,
+    "kind": "concept",
+    "intro": [
+      {
+        "speaker": "Farmer Var",
+        "face": "People2",
+        "faceIndex": 0,
+        "lines": [
+          "My apples are a mess!",
+          "Help me count."
+        ]
+      },
+      {
+        "speaker": "Farmer Var",
+        "face": "People2",
+        "faceIndex": 0,
+        "lines": [
+          "He has 12 apples and sells 5.",
+          "Which operator completes this line?"
+        ]
+      },
+      {
+        "speaker": "",
+        "face": "",
+        "faceIndex": 0,
+        "lines": [
+          "// Java",
+          "int left = 12 __ 5;"
+        ]
+      }
+    ],
+    "options": [
+      "-",
+      "+",
+      "*",
+      "%"
+    ],
+    "answer": 0,
+    "points": 10,
+    "wrongVar": 4,
+    "right": [
+      {
+        "speaker": "",
+        "face": "",
+        "faceIndex": 0,
+        "lines": [
+          "Correct! +10 points"
+        ]
+      }
+    ],
+    "wrong": [
+      {
+        "speaker": "",
+        "face": "",
+        "faceIndex": 0,
+        "lines": [
+          "Incorrect! The correct answer is:",
+          "-",
+          "Selling apples subtracts from the total."
+        ]
+      }
+    ],
+    "after": [
+      {
+        "t": "var",
+        "id": 1,
+        "op": "add",
+        "n": 1
+      },
+      {
+        "t": "common",
+        "id": 1
+      },
+      {
+        "t": "text",
+        "speaker": "Farmer Var",
+        "face": "People2",
+        "faceIndex": 0,
+        "lines": [
+          "Thank you, \\N[1]!"
+        ]
+      },
+      {
+        "t": "self",
+        "ch": "A",
+        "on": true
+      }
+    ]
+  },
+  {
+    "id": "farmer-var-bug",
+    "npc": "Farmer Var",
+    "map": 2,
+    "kind": "bug",
+    "intro": [
+      {
+        "speaker": "Farmer Var",
+        "face": "People2",
+        "faceIndex": 0,
+        "lines": [
+          "I have 5 apples and pick 3 more.",
+          "Here is my Python code."
+        ]
+      },
+      {
+        "speaker": "Farmer Var",
+        "face": "People2",
+        "faceIndex": 0,
+        "lines": [
+          "# Python",
+          "total = 5 * 3",
+          "print(total)  # shows 15, should be 8"
+        ]
+      }
+    ],
+    "options": [
+      "Missing colon",
+      "Wrong variable type",
+      "Wrong operator: should be +",
+      "Missing parenthesis"
+    ],
+    "answer": 2,
+    "points": 15,
+    "wrongVar": 6,
+    "right": [
+      {
+        "speaker": "",
+        "face": "",
+        "faceIndex": 0,
+        "lines": [
+          "Bug fixed! +15 points"
+        ]
+      }
+    ],
+    "wrong": [
+      {
+        "speaker": "",
+        "face": "",
+        "faceIndex": 0,
+        "lines": [
+          "Not quite! The bug is:",
+          "Wrong operator",
+          "Picking more apples adds, so use +."
+        ]
+      }
+    ],
+    "after": [
+      {
+        "t": "var",
+        "id": 5,
+        "op": "add",
+        "n": 1
+      },
+      {
+        "t": "common",
+        "id": 2
+      },
+      {
+        "t": "text",
+        "speaker": "Farmer Var",
+        "face": "People2",
+        "faceIndex": 0,
+        "lines": [
+          "Thank you, \\N[1]!"
+        ]
+      },
+      {
+        "t": "self",
+        "ch": "B",
+        "on": true
+      }
+    ]
+  },
+  {
+    "id": "innkeeper-endless-unscored",
+    "npc": "Innkeeper Endless",
+    "map": 3,
+    "kind": "unscored",
+    "intro": [
+      {
+        "speaker": "Innkeeper Endless",
+        "face": "People1",
+        "faceIndex": 7,
+        "lines": [
+          "Welcome! Welcome! Welcome! ",
+          "I can't stop saying it!"
+        ]
+      },
+      {
+        "speaker": "Innkeeper Endless",
+        "face": "People1",
+        "faceIndex": 7,
+        "lines": [
+          "This should print 5 times, but never stops. ",
+          "What fixes it?"
+        ]
+      },
+      {
+        "speaker": "",
+        "face": "",
+        "faceIndex": 0,
+        "lines": [
+          "// Java",
+          "int rooms = 0;",
+          "while (rooms < 5) {",
+          "    System.out.println(\"Welcome!\");",
+          "}"
+        ]
+      }
+    ],
+    "options": [
+      "Change < to >",
+      "Change 5 to 0",
+      "Remove the println line",
+      "Add rooms++; inside the loop"
+    ],
+    "answer": 3,
+    "points": 0,
+    "wrongVar": null,
+    "right": [
+      {
+        "speaker": "",
+        "face": "",
+        "faceIndex": 0,
+        "lines": [
+          "Correct!",
+          "rooms++ makes the loop end after 5 rounds."
+        ]
+      }
+    ],
+    "wrong": [
+      {
+        "speaker": "",
+        "face": "",
+        "faceIndex": 0,
+        "lines": [
+          "Incorrect! The correct answer is:",
+          "Add rooms++; inside the loop",
+          "rooms never grows, so the loop never ends."
+        ]
+      }
+    ],
+    "after": [],
+    "inferred": true
+  },
+  {
+    "id": "barkeep-logic-unscored",
+    "npc": "Barkeep Logic",
+    "map": 6,
+    "kind": "unscored",
+    "intro": [
+      {
+        "speaker": "Barkeep Logic",
+        "face": "People1",
+        "faceIndex": 4,
+        "lines": [
+          "The code runs, but gives the wrong answers!"
+        ]
+      },
+      {
+        "speaker": "Barkeep Logic",
+        "face": "People1",
+        "faceIndex": 4,
+        "lines": [
+          "Customers with 3 or more drinks ",
+          "get a free refill, ",
+          "but a customer with exactly 3 gets nothing. ",
+          "What fixes it?"
+        ]
+      },
+      {
+        "speaker": "",
+        "face": "",
+        "faceIndex": 4,
+        "lines": [
+          "// Java",
+          "int drinks = 3;",
+          "if (drinks > 3) {",
+          "    System.out.println(\"Free refill!\");",
+          "}"
+        ]
+      }
+    ],
+    "options": [
+      "Change > to <",
+      "Change > to >=",
+      "Change > to ==",
+      "Remove the braces"
+    ],
+    "answer": 1,
+    "points": 0,
+    "wrongVar": null,
+    "right": [
+      {
+        "speaker": "",
+        "face": "",
+        "faceIndex": 0,
+        "lines": [
+          "Correct!",
+          ">= also counts exactly 3 drinks."
+        ]
+      }
+    ],
+    "wrong": [
+      {
+        "speaker": "",
+        "face": "",
+        "faceIndex": 0,
+        "lines": [
+          "Incorrect! The correct answer is:",
+          "Change > to >=",
+          "3 or more drinks needs >=, so exactly 3 counts."
+        ]
+      }
+    ],
+    "after": [],
+    "inferred": true
+  },
+  {
+    "id": "smith-func-concept",
+    "npc": "Smith Func",
+    "map": 7,
+    "kind": "concept",
+    "intro": [
+      {
+        "speaker": "Smith Func",
+        "face": "People2",
+        "faceIndex": 6,
+        "lines": [
+          "I forge sword all day.",
+          "Now I need a function that gives back a sum."
+        ]
+      },
+      {
+        "speaker": "Smith Func",
+        "face": "People2",
+        "faceIndex": 6,
+        "lines": [
+          "Which keyword sends the results",
+          "back to the caller?"
+        ]
+      },
+      {
+        "speaker": "",
+        "face": "",
+        "faceIndex": 0,
+        "lines": [
+          "// Java",
+          "int add(int a, int b) { __ a + b; } "
+        ]
+      }
+    ],
+    "options": [
+      "print",
+      "void",
+      "call",
+      "return"
+    ],
+    "answer": 3,
+    "points": 10,
+    "wrongVar": 4,
+    "right": [
+      {
+        "speaker": "",
+        "face": "",
+        "faceIndex": 0,
+        "lines": [
+          "Correct! +10 points"
+        ]
+      }
+    ],
+    "wrong": [
+      {
+        "speaker": "",
+        "face": "",
+        "faceIndex": 0,
+        "lines": [
+          "Incorrect! The correct answer is:",
+          "return",
+          "(returns sends the result back to the caller.)"
+        ]
+      }
+    ],
+    "after": [
+      {
+        "t": "var",
+        "id": 1,
+        "op": "add",
+        "n": 1
+      },
+      {
+        "t": "common",
+        "id": 1
+      },
+      {
+        "t": "text",
+        "speaker": "",
+        "face": "",
+        "faceIndex": 0,
+        "lines": [
+          "Thankyou, \\N[1]!"
+        ]
+      },
+      {
+        "t": "self",
+        "ch": "A",
+        "on": true
+      }
+    ]
+  },
+  {
+    "id": "smith-func-bug",
+    "npc": "Smith Func",
+    "map": 7,
+    "kind": "bug",
+    "intro": [
+      {
+        "speaker": "Smith Func",
+        "face": "People2",
+        "faceIndex": 6,
+        "lines": [
+          "My Python function does the math but gives",
+          "nothing back!"
+        ]
+      },
+      {
+        "speaker": "",
+        "face": "",
+        "faceIndex": 0,
+        "lines": [
+          "# Python",
+          "def add(a, b):",
+          "    a + b"
+        ]
+      }
+    ],
+    "options": [
+      "Wrong parameter names",
+      "Missing return",
+      "Missing colon after def",
+      "a and b should be strings"
+    ],
+    "answer": 1,
+    "points": 10,
+    "wrongVar": 6,
+    "right": [
+      {
+        "speaker": "",
+        "face": "",
+        "faceIndex": 0,
+        "lines": [
+          "Correct! +10 points"
+        ]
+      }
+    ],
+    "wrong": [
+      {
+        "speaker": "",
+        "face": "",
+        "faceIndex": 0,
+        "lines": [
+          "Not quite! The bug is:",
+          "Missing return",
+          "The function must return a + b to the caller."
+        ]
+      }
+    ],
+    "after": [
+      {
+        "t": "var",
+        "id": 5,
+        "op": "add",
+        "n": 1
+      },
+      {
+        "t": "common",
+        "id": 2
+      },
+      {
+        "t": "text",
+        "speaker": "",
+        "face": "",
+        "faceIndex": 0,
+        "lines": [
+          "Thankyou, \\N[1]!"
+        ]
+      },
+      {
+        "t": "self",
+        "ch": "B",
+        "on": true
+      }
+    ]
+  },
+  {
+    "id": "elder-print-concept",
+    "npc": "Elder Print",
+    "map": 8,
+    "kind": "concept",
+    "intro": [
+      {
+        "speaker": "Elder Print",
+        "face": "People4",
+        "faceIndex": 4,
+        "lines": [
+          "Welcome, \\N[1]!",
+          "The Source is broken, and so is my sign."
+        ]
+      },
+      {
+        "speaker": "Elder Print",
+        "face": "People4",
+        "faceIndex": 4,
+        "lines": [
+          "Which command prints a message",
+          "on the screen?"
+        ]
+      },
+      {
+        "speaker": "Elder Print",
+        "face": "People4",
+        "faceIndex": 4,
+        "lines": [
+          "// Java",
+          "System.out.__(\"Welcome to Codeterra\");"
+        ]
+      }
+    ],
+    "options": [
+      "println",
+      "return",
+      "while",
+      "int"
+    ],
+    "answer": 0,
+    "points": 10,
+    "wrongVar": 4,
+    "right": [
+      {
+        "speaker": "",
+        "face": "",
+        "faceIndex": 0,
+        "lines": [
+          "Correct! + 10points"
+        ]
+      }
+    ],
+    "wrong": [
+      {
+        "speaker": "",
+        "face": "",
+        "faceIndex": 0,
+        "lines": [
+          "Incorrect! The corrent asnwer is:",
+          "println",
+          "(println prints a message on the screen.)"
+        ]
+      }
+    ],
+    "after": [
+      {
+        "t": "var",
+        "id": 1,
+        "op": "add",
+        "n": 1
+      },
+      {
+        "t": "switch",
+        "id": 2,
+        "on": true
+      },
+      {
+        "t": "common",
+        "id": 1
+      },
+      {
+        "t": "text",
+        "speaker": "Elder Print",
+        "face": "People4",
+        "faceIndex": 4,
+        "lines": [
+          "Now visit the villagers.",
+          "Each one needs your help!"
+        ]
+      },
+      {
+        "t": "self",
+        "ch": "A",
+        "on": true
+      }
+    ]
+  },
+  {
+    "id": "elder-print-bug",
+    "npc": "Elder Print",
+    "map": 8,
+    "kind": "bug",
+    "intro": [
+      {
+        "speaker": "Elder Print",
+        "face": "People4",
+        "faceIndex": 4,
+        "lines": [
+          "My Python sign still won't display!"
+        ]
+      },
+      {
+        "speaker": "",
+        "face": "",
+        "faceIndex": 0,
+        "lines": [
+          "# Python",
+          "print(\"Welcome\""
+        ]
+      }
+    ],
+    "options": [
+      "Missing quotation mark",
+      "Missing semicolon",
+      "Wrong keyword",
+      "Missing closing parenthesis"
+    ],
+    "answer": 3,
+    "points": 15,
+    "wrongVar": 6,
+    "right": [
+      {
+        "speaker": "",
+        "face": "",
+        "faceIndex": 0,
+        "lines": [
+          "Bug fixed! +15 points"
+        ]
+      }
+    ],
+    "wrong": [
+      {
+        "speaker": "",
+        "face": "",
+        "faceIndex": 0,
+        "lines": [
+          "Not quite! The bug is:",
+          "Missing closing parenthesis",
+          "Every ( needs a matching ). Add ) at the end."
+        ]
+      }
+    ],
+    "after": [
+      {
+        "t": "var",
+        "id": 5,
+        "op": "add",
+        "n": 1
+      },
+      {
+        "t": "common",
+        "id": 2
+      },
+      {
+        "t": "text",
+        "speaker": "Elder Print",
+        "face": "People4",
+        "faceIndex": 4,
+        "lines": [
+          "Thankyou, \\N[1]"
+        ]
+      },
+      {
+        "t": "self",
+        "ch": "B",
+        "on": true
+      }
+    ]
+  },
+  {
+    "id": "merchant-data-concept",
+    "npc": "Merchant Data",
+    "map": 9,
+    "kind": "concept",
+    "intro": [
+      {
+        "speaker": "Merchant Data",
+        "face": "People1",
+        "faceIndex": 3,
+        "lines": [
+          "Every item needs a price tag.",
+          "I keep losing track of mine!"
+        ]
+      },
+      {
+        "speaker": "Merchant Data",
+        "face": "People1",
+        "faceIndex": 3,
+        "lines": [
+          "Which keyword creates a variable",
+          "that stores the whole number 50?"
+        ]
+      },
+      {
+        "speaker": "",
+        "face": "",
+        "faceIndex": 0,
+        "lines": [
+          "// Java",
+          "__ price = 50;"
+        ]
+      }
+    ],
+    "options": [
+      "print",
+      "int",
+      "return",
+      "loop"
+    ],
+    "answer": 1,
+    "points": 10,
+    "wrongVar": 4,
+    "right": [
+      {
+        "speaker": "",
+        "face": "",
+        "faceIndex": 0,
+        "lines": [
+          "Correct! +10 points"
+        ]
+      }
+    ],
+    "wrong": [
+      {
+        "speaker": "",
+        "face": "",
+        "faceIndex": 0,
+        "lines": [
+          "Incorrect! The correct answer is;",
+          "int",
+          "(int declares a varible that stores whole numbers.)"
+        ]
+      }
+    ],
+    "after": [
+      {
+        "t": "var",
+        "id": 1,
+        "op": "add",
+        "n": 1
+      },
+      {
+        "t": "common",
+        "id": 1
+      },
+      {
+        "t": "text",
+        "speaker": "Merchant Data",
+        "face": "People1",
+        "faceIndex": 3,
+        "lines": [
+          "Thankyou, \\N[1]!"
+        ]
+      },
+      {
+        "t": "self",
+        "ch": "A",
+        "on": true
+      }
+    ]
+  },
+  {
+    "id": "merchant-data-bug",
+    "npc": "Merchant Data",
+    "map": 9,
+    "kind": "bug",
+    "intro": [
+      {
+        "speaker": "Merchant Data",
+        "face": "People1",
+        "faceIndex": 3,
+        "lines": [
+          "I added 10 to my price and got an error!",
+          "Here is my Python code."
+        ]
+      },
+      {
+        "speaker": "",
+        "face": "",
+        "faceIndex": 0,
+        "lines": [
+          "# Python",
+          "price = \"50\"",
+          "total = price + 10"
+        ]
+      }
+    ],
+    "options": [
+      "Missing colon",
+      "price is text, not a number",
+      "10 should be a string",
+      "Missing parenthesis"
+    ],
+    "answer": 1,
+    "points": 15,
+    "wrongVar": 6,
+    "right": [
+      {
+        "speaker": "",
+        "face": "",
+        "faceIndex": 0,
+        "lines": [
+          "Correct! +15 points"
+        ]
+      }
+    ],
+    "wrong": [
+      {
+        "speaker": "",
+        "face": "",
+        "faceIndex": 0,
+        "lines": [
+          "Not quite! The bug is:",
+          "Wrong data type",
+          "\"50\" is text. Write 50 without quotes so + 10 works."
+        ]
+      }
+    ],
+    "after": [
+      {
+        "t": "var",
+        "id": 5,
+        "op": "add",
+        "n": 1
+      },
+      {
+        "t": "common",
+        "id": 2
+      },
+      {
+        "t": "text",
+        "speaker": "Merchant Data",
+        "face": "People1",
+        "faceIndex": 3,
+        "lines": [
+          "Thankyou, \\N[1]!"
+        ]
+      },
+      {
+        "t": "self",
+        "ch": "B",
+        "on": true
+      }
+    ],
+    "fixed": "original added the points to variable 5, now they go to Score (3)"
+  }
+]

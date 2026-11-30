@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CodeQuest 3D</title>
+<style>
+  :root { --wood: #2a1a0e; --wood2: #3b2616; --iron: #16130f; --gold: #c9a227; --gold2: #8f7420; --parch: #e8d5a3; --parch2: #cdb784; --ink: #1a1208; --blood: #8a2a22; --moss: #9fb97a; }
+  html, body { margin: 0; height: 100%; background: #000; font-family: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif; color: var(--parch); }
+  #grain { position: fixed; inset: -50%; pointer-events: none; opacity: 0.07; mix-blend-mode: overlay; background-size: 128px; animation: grain 0.5s steps(5) infinite; }
+  @keyframes grain { 0% { transform: translate(0,0); } 20% { transform: translate(-7%,5%); } 40% { transform: translate(6%,-8%); } 60% { transform: translate(-4%,-3%); } 80% { transform: translate(8%,6%); } }
+  @media (prefers-reduced-motion: reduce) { #grain { animation: none; } }
+  canvas { display: block; width: 100%; height: 100%; }
+  [hidden] { display: none !important; }
+  /* medieval: dark oak panels, gold double rules, parchment text, square corners */
+  button { font: inherit; font-weight: 700; letter-spacing: 0.06em; color: var(--parch); background: linear-gradient(var(--wood2), var(--wood)); border: 2px solid var(--gold2); outline: 1px solid var(--ink); outline-offset: 0; border-radius: 2px; padding: 0.5rem 1.4rem; cursor: pointer; box-shadow: inset 0 0 0 2px var(--ink), 0 2px 6px rgba(0,0,0,0.6); }
+  button:hover, button:focus-visible, button.sel { color: var(--ink); background: linear-gradient(#e0bf55, var(--gold)); border-color: var(--parch); outline: 2px solid var(--gold); outline-offset: 2px; }
+  button:active { filter: brightness(0.85); }
+  button:disabled { color: #8a7a5a; background: var(--wood); border-color: #5a4a2a; cursor: wait; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .screen { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: safe center;
+    gap: 0.9rem; background: radial-gradient(ellipse at 50% 35%, rgba(60,38,20,0.9), rgba(10,7,4,0.97) 75%); font-size: 1.25rem; text-align: center; padding: 1rem; box-sizing: border-box; }
+  .screen h1, .screen h2 { margin: 0 0 0.5rem; font-weight: 700; color: var(--gold); text-transform: uppercase; letter-spacing: 0.18em; text-shadow: 0 2px 0 var(--ink), 0 0 18px rgba(201,162,39,0.35); }
+  .screen h1 { font-size: clamp(2.2rem, 6vw, 3.8rem); padding-bottom: 0.6rem; border-bottom: 2px solid var(--gold2); }
+  .screen small { opacity: 0.85; font-size: 0.95rem; color: var(--parch2); font-style: italic; }
+  .screen { overflow-y: auto; }
+  #title-msg, #pause-msg { color: #e08a7a; min-height: 1.2rem; margin: 0; }
+  #settings-panel { display: grid; gap: 0.5rem; width: min(26rem, 100%); max-height: 55vh; overflow-y: auto; overscroll-behavior: contain; text-align: left; font-size: 1rem; flex-shrink: 0;
+    background: linear-gradient(var(--wood2), var(--wood)); border: 3px double var(--gold); border-radius: 2px; box-shadow: 0 4px 16px rgba(0,0,0,0.7); padding: 0.9rem 1.1rem; scrollbar-color: var(--gold2) var(--wood); scrollbar-width: thin; }
+  #settings-panel label, #settings-panel .keyrow { display: grid; grid-template-columns: 9rem 1fr 3.5rem; gap: 0.5rem; align-items: center; }
+  #settings-panel .keyrow { grid-template-columns: 1fr auto; }
+  #settings-panel p { margin: 0; min-height: 1.2rem; color: #e08a7a; }
+  #settings-panel input[type=range], #settings-panel input[type=checkbox] { accent-color: var(--gold); }
+  #settings-panel select, #name-input { font: inherit; color: var(--ink); background: var(--parch); border: 2px solid var(--gold2); border-radius: 2px; }
+  #settings-panel, #cp-panel { box-sizing: border-box; }
+  #cp-panel { display: grid; gap: 0.5rem; width: min(30rem, 100%); max-height: 45vh; overflow-y: auto; overscroll-behavior: contain; text-align: left; font-size: 0.95rem; flex-shrink: 0;
+    background: linear-gradient(var(--wood2), var(--wood)); border: 3px double var(--gold); border-radius: 2px; box-shadow: 0 4px 16px rgba(0,0,0,0.7); padding: 0.8rem 1rem; scrollbar-color: var(--gold2) var(--wood); scrollbar-width: thin; }
+  .cp-row { display: grid; grid-template-columns: 1fr auto auto; gap: 0.5rem; align-items: center; }
+  .cp-row button { padding: 0.25rem 0.8rem; }
+  #cp-panel p { margin: 0; min-height: 1.2rem; color: var(--moss); }
+  #dashboard { position: fixed; inset: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); background: linear-gradient(var(--wood2), var(--wood)); font-size: 1rem; }
+  #dashboard header { display: flex; align-items: center; gap: 1rem; padding: 0.6rem 1.2rem; border-bottom: 3px double var(--gold); background: var(--iron); }
+  #dashboard h2 { margin: 0; flex: 1; font-size: 1.3rem; color: var(--gold); text-transform: uppercase; letter-spacing: 0.18em; }
+  #admin-panel { box-sizing: border-box; display: grid; grid-template-columns: 12rem minmax(0, 1fr); min-height: 0; text-align: left; font-size: 0.95rem; }
+  #admin-panel .ad-main { overflow-y: auto; overscroll-behavior: contain; padding: 1rem 1.4rem; display: grid; gap: 0.8rem; align-content: start; scrollbar-color: var(--gold2) var(--wood); scrollbar-width: thin; }
+  .ad-tabs { display: flex; flex-direction: column; gap: 0.5rem; padding: 1rem 0.8rem; border-right: 3px double var(--gold); background: rgba(0,0,0,0.25); }
+  .ad-quiz { display: grid; grid-template-columns: minmax(12rem, 18rem) minmax(0, 1fr); gap: 1.2rem; align-items: start; }
+  .ad-list { display: grid; gap: 0.35rem; }
+  .ad-list button { text-align: left; padding: 0.3rem 0.7rem; }
+  .ad-form { display: grid; gap: 0.7rem; max-width: 46rem; }
+  .ad-form h3 { margin: 0; color: var(--gold); letter-spacing: 0.08em; }
+  @media (max-width: 760px) { #admin-panel { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); } .ad-tabs { flex-direction: row; border-right: none; border-bottom: 3px double var(--gold); } .ad-quiz { grid-template-columns: 1fr; } }
+  #admin-panel label, #admin-panel fieldset { display: grid; gap: 0.25rem; }
+  #admin-panel fieldset { margin: 0; padding: 0.4rem 0.6rem; border: 1px solid var(--gold2); border-radius: 2px; }
+  #admin-panel legend { color: var(--gold); padding: 0 0.3rem; }
+  #admin-panel textarea, #admin-panel input[type=text], #admin-panel select { box-sizing: border-box; width: 100%; font: inherit; padding: 0.4rem; color: var(--ink); background: var(--parch); border: 2px solid var(--gold2); border-radius: 2px; }
+  #admin-panel textarea { resize: vertical; }
+  #admin-panel textarea.code { font-family: ui-monospace, Consolas, monospace; }
+  #admin-panel input[type=radio] { accent-color: var(--gold); width: 1.2rem; height: 1.2rem; }
+  #admin-panel button { padding: 0.3rem 0.9rem; }
+  .ad-row { display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: center; justify-content: flex-start; }
+  .ad-opt { display: grid; grid-template-columns: auto 1fr; gap: 0.5rem; align-items: center; margin: 0.15rem 0; }
+  #admin-panel p { margin: 0; min-height: 1.2rem; color: var(--moss); }
+  #admin-panel p.err { color: #e08a7a; }
+  #account-form { display: grid; gap: 0.6rem; width: min(22rem, 100%); text-align: left; font-size: 1rem; background: linear-gradient(var(--wood2), var(--wood)); border: 3px double var(--gold); border-radius: 2px; padding: 1rem 1.2rem; box-shadow: 0 4px 16px rgba(0,0,0,0.7); }
+  #account-form input { font: inherit; padding: 0.4rem; color: var(--ink); background: var(--parch); border: 2px solid var(--gold2); border-radius: 2px; }
+  #account-form label { display: grid; gap: 0.2rem; }
+  #hero-btn { display: inline-flex; align-items: center; gap: 0.6rem; padding: 0.3rem 1rem 0.3rem 0.4rem; }
+  #hero-btn img { width: 2.4rem; height: 2.4rem; border: 2px solid var(--gold2); border-radius: 2px; background: #1a1208; }
+  #hero-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: 0.8rem; width: min(44rem, 100%); }
+  .hero-card { display: grid; justify-items: center; gap: 0.4rem; padding: 0.6rem 0.4rem; }
+  .hero-card .hero-face { width: 6.5rem; height: 6.5rem; object-fit: cover; border: 2px solid var(--gold2); border-radius: 2px; background: radial-gradient(#4a3322, #1a1208); display: grid; place-items: center; font-size: 3rem; color: var(--gold); }
+  .hero-card.picked { color: var(--ink); background: linear-gradient(#e0bf55, var(--gold)); border-color: var(--parch); outline: 2px solid var(--gold); outline-offset: 2px; }
+  .hero-card.picked .hero-face { border-color: var(--ink); }
+  #hero-info { margin: 0; min-height: 2.6rem; max-width: 36rem; color: var(--parch2); font-style: italic; }
+  .row { display: flex; gap: 0.8rem; flex-wrap: wrap; justify-content: center; }
+  #who { color: var(--parch2); font-style: italic; margin: 0; }
+  #stats-panel { box-sizing: border-box; display: grid; gap: 0.15rem; width: min(30rem, 100%); max-height: 50vh; overflow-y: auto; overscroll-behavior: contain; text-align: left; font-size: 0.95rem; flex-shrink: 0;
+    background: linear-gradient(var(--wood2), var(--wood)); border: 3px double var(--gold); border-radius: 2px; box-shadow: 0 4px 16px rgba(0,0,0,0.7); padding: 0.6rem 1rem 0.9rem; scrollbar-color: var(--gold2) var(--wood); scrollbar-width: thin; }
+  #stats-panel h3 { margin: 0.8rem 0 0.2rem; font-size: 0.9rem; color: var(--gold); text-transform: uppercase; letter-spacing: 0.16em; border-bottom: 1px solid var(--gold2); padding-bottom: 0.15rem; }
+  #stats-panel h3:first-child { margin-top: 0.2rem; }
+  .stat-row { display: flex; justify-content: space-between; gap: 1rem; padding: 0.1rem 0; border-bottom: 1px dotted rgba(143,116,32,0.35); }
+  .stat-row span { color: var(--parch2); }
+  .stat-row b { color: var(--parch); text-align: right; }
+  .pw { position: relative; display: grid; }
+  .pw input { padding-right: 2.4rem; }
+  .pw .eye { position: absolute; right: 3px; top: 50%; transform: translateY(-50%); padding: 0.2rem 0.3rem; line-height: 0; background: transparent; border: none; outline: none; box-shadow: none; color: var(--wood); }
+  .pw .eye:hover, .pw .eye:focus-visible { background: transparent; color: var(--blood); outline: 2px solid var(--gold); outline-offset: 0; }
+  .eye svg { width: 1.3rem; height: 1.3rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .eye .slash { display: none; }
+  .eye[aria-pressed="true"] .slash { display: block; }
+  #delete-panel { box-sizing: border-box; display: grid; gap: 0.6rem; width: min(30rem, 100%); text-align: left; font-size: 0.95rem; flex-shrink: 0;
+    background: linear-gradient(var(--wood2), var(--wood)); border: 3px double var(--blood); border-radius: 2px; box-shadow: 0 4px 16px rgba(0,0,0,0.7); padding: 0.8rem 1rem; }
+  #delete-panel p { margin: 0; }
+  #delete-panel b { color: var(--gold); }
+  #delete-panel label { display: grid; gap: 0.25rem; }
+  #delete-panel input { font: inherit; padding: 0.4rem; color: var(--ink); background: var(--parch); border: 2px solid var(--gold2); border-radius: 2px; }
+  .del-row { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+  button.danger { background: linear-gradient(#a33a30, var(--blood)); border-color: #d07a6a; color: var(--parch); }
+  button.danger:hover:not(:disabled), button.danger:focus-visible:not(:disabled) { background: linear-gradient(#d04a3c, #a33a30); color: #fff; outline-color: #d07a6a; }
+  button.danger:disabled { background: var(--wood); border-color: #5a4a2a; color: #8a7a5a; cursor: not-allowed; }
+  #del-msg { color: #e08a7a; min-height: 1.2rem; }
+  #tint, #flash, #fade { position: fixed; inset: 0; opacity: 0; pointer-events: none; transition: opacity linear; }
+  #tint { background: #fff; mix-blend-mode: multiply; }
+  #flash { background: #fff; }
+  #fade { background: #000; }
+  #cine { position: fixed; inset: 0; pointer-events: none; }
+  #cine::before, #cine::after { content: ""; position: absolute; left: 0; right: 0; height: 14vh; background: #000; transition: transform 0.9s ease-in-out; }
+  #cine::before { top: 0; transform: translateY(-100%); }
+  #cine::after { bottom: 0; transform: translateY(100%); }
+  #cine.on::before, #cine.on::after { transform: none; }
+  #cine-text { position: absolute; left: 50%; bottom: 17vh; transform: translateX(-50%); width: min(44rem, calc(100% - 2rem)); text-align: center; font-size: clamp(1.2rem, 2.6vw, 1.9rem); font-style: italic; color: var(--parch); text-shadow: 0 2px 6px #000, 0 0 18px #000; opacity: 0; transition: opacity 0.6s; }
+  #cine-skip { position: absolute; right: 1rem; bottom: 3vh; pointer-events: auto; padding: 0.3rem 1rem; }
+  body.cinema #hud, body.cinema #radar-box, body.cinema #cross, body.cinema #prompt, body.cinema #notice { visibility: hidden; }
+  @media (prefers-reduced-motion: reduce) { #cine::before, #cine::after, #cine-text { transition: none; } }
+  #ending p { margin: 0; }
+  #cross { position: fixed; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px;
+    border-radius: 50%; background: var(--parch); box-shadow: 0 0 0 1px var(--ink); pointer-events: none; }
+  #prompt { position: fixed; left: 50%; top: 58%; transform: translateX(-50%); padding: 0.35rem 1rem;
+    background: rgba(26,18,8,0.88); color: var(--parch); border: 1px solid var(--gold); outline: 1px solid var(--ink); border-radius: 2px; font-size: 1.1rem; letter-spacing: 0.04em; pointer-events: none; }
+  #hud { position: fixed; left: 1rem; top: 1rem; padding: 0.5rem 0.9rem; background: rgba(26,18,8,0.88); border: 2px solid var(--gold2); outline: 1px solid var(--ink); border-radius: 2px; line-height: 1.5; }
+  #score { color: var(--gold); font-weight: 700; }
+  #frags { color: var(--moss); font-weight: 700; }
+  #objective { color: var(--parch); }
+  #envline { color: var(--parch2); font-size: 0.85rem; font-style: italic; }
+  #radar-box { position: fixed; right: 1rem; top: 1rem; width: 180px; text-align: center; pointer-events: none; }
+  #radar { width: 180px; height: 180px; display: block; border-radius: 50%; border: 4px double var(--gold); box-shadow: 0 0 0 2px var(--ink), 0 4px 14px rgba(0,0,0,0.7); }
+  #radar-cap { margin-top: 0.6rem; padding: 0.2rem 0.6rem; background: rgba(26,18,8,0.88); border: 1px solid var(--gold2); border-radius: 2px; font-size: 0.85rem; color: var(--parch2); }
+  #notice { position: fixed; right: 1rem; top: 15rem; padding: 0.5rem 0.9rem; background: var(--blood); color: var(--parch); border: 2px solid var(--gold2); border-radius: 2px; }
+  #dialogue { position: fixed; left: 50%; bottom: 1.5rem; transform: translateX(-50%); width: min(46rem, calc(100% - 2rem));
+    box-sizing: border-box; padding: 1rem 1.3rem; background: linear-gradient(var(--wood2), var(--wood)); border: 4px double var(--gold); border-radius: 2px; box-shadow: 0 6px 20px rgba(0,0,0,0.75); font-size: 1.15rem; }
+  #speaker { font-weight: 700; color: var(--gold); text-transform: uppercase; letter-spacing: 0.14em; font-size: 0.95rem; padding-bottom: 0.2rem; margin-bottom: 0.4rem; border-bottom: 1px solid var(--gold2); }
+  #text { min-height: 3.2rem; line-height: 1.55; color: var(--parch); }
+  #text.code { font-family: ui-monospace, Consolas, monospace; white-space: pre-wrap; background: var(--iron); color: var(--moss); border: 1px solid var(--gold2); padding: 0.6rem 0.8rem; border-radius: 2px; font-size: 1.05rem; }
+  #text.right { color: var(--moss); }
+  #text.wrong { color: #e08a7a; }
+  #choices { display: grid; gap: 0.4rem; margin-top: 0.8rem; }
+  #choices button { text-align: left; }
+  #name-form { display: flex; gap: 0.5rem; align-items: center; margin-top: 0.7rem; }
+  #name-input { padding: 0.4rem; width: 12rem; }
+  #hint { text-align: right; opacity: 0.75; font-size: 0.85rem; margin-top: 0.4rem; color: var(--parch2); font-style: italic; }
+</style>
+<!-- shortcut: CDN while developing, vendor three into lib/ before ship (phase 10) -->
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="grain" aria-hidden="true"></div>
+<div id="tint" aria-hidden="true"></div>
+<div id="flash" aria-hidden="true"></div>
+<div id="fade" aria-hidden="true"></div>
+<div id="cross" aria-hidden="true"></div>
+<div id="prompt" role="status" aria-live="polite" hidden></div>
+<div id="hud"><div><span id="score"></span> · <span id="frags"></span></div><div id="objective"></div><div id="envline"></div></div>
+<div id="radar-box" hidden><canvas id="radar" width="360" height="360" role="img" aria-label="Radar. Gold marks are quests waiting."></canvas><div id="radar-cap" aria-live="off"></div></div>
+<div id="notice" role="alert" hidden></div>
+
+<div id="cine" role="region" aria-label="Cutscene" hidden>
+  <div id="cine-text" aria-live="polite"></div>
+  <button id="cine-skip" type="button">Skip (Esc)</button>
+</div>
+
+<div id="dialogue" hidden>
+  <div id="speaker"></div>
+  <div id="text" aria-hidden="true"></div>
+  <div id="sr" class="sr" role="status" aria-live="polite"></div>
+  <div id="choices" role="group" aria-label="Answers" hidden></div>
+  <form id="name-form" hidden>
+    <label for="name-input">Your name</label>
+    <input id="name-input" maxlength="12" required autocomplete="off">
+    <button>OK</button>
+  </form>
+  <div id="hint" aria-hidden="true">E, Enter or click to continue</div>
+</div>
+
+<div id="title" class="screen">
+  <h1>CodeQuest 3D</h1>
+  <button id="hero-btn" type="button" aria-haspopup="dialog"></button>
+  <button id="start" disabled>Loading…</button>
+  <button id="continue" hidden>Continue</button>
+  <p id="who"></p>
+  <button id="logout" type="button" hidden>Switch account</button>
+  <p id="title-msg" role="status"></p>
+  <small>WASD move · Mouse look · E interact · T torch · V camera · Esc pause · 1 to 4 pick an answer</small>
+</div>
+
+<div id="account" class="screen" hidden>
+  <h2 id="acc-title">Register</h2>
+  <form id="account-form" autocomplete="off">
+    <label>Name <input id="acc-user" maxlength="16" required autocomplete="username"></label>
+    <label>Password <span class="pw"><input id="acc-pass" type="password" required autocomplete="current-password"><button type="button" class="eye" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M3 3l18 18"/></svg></button></span></label>
+    <label id="acc-again-row">Repeat password <span class="pw"><input id="acc-pass2" type="password" autocomplete="new-password"><button type="button" class="eye" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M3 3l18 18"/></svg></button></span></label>
+    <button id="acc-go">Register</button>
+    <button id="acc-switch" type="button">I already have an account</button>
+  </form>
+  <p id="acc-msg" role="alert"></p>
+  <small>Your account and progress are kept in this browser.</small>
+</div>
+
+<div id="dashboard" hidden>
+  <header><h2>Admin dashboard</h2><button id="admin-out" type="button">Log out</button></header>
+  <div id="admin-panel"></div>
+</div>
+
+<div id="ending" class="screen" hidden role="alertdialog" aria-labelledby="end-head">
+  <h2 id="end-head"></h2>
+  <p id="end-score"></p>
+  <button id="end-again" hidden>Play again</button>
+  <button id="end-title">Back to title</button>
+</div>
+
+<div id="pause" class="screen" hidden>
+  <h2>Paused</h2>
+  <button id="resume">Resume</button>
+  <button id="stats" aria-expanded="false" aria-controls="stats-panel">Stats</button>
+  <div id="stats-panel" hidden></div>
+  <button id="checkpoints" aria-expanded="false" aria-controls="cp-panel">Checkpoints</button>
+  <div id="cp-panel" hidden></div>
+  <button id="settings" aria-expanded="false" aria-controls="settings-panel">Settings</button>
+  <div id="settings-panel" hidden></div>
+  <button id="delete-account" aria-expanded="false" aria-controls="delete-panel">Delete account</button>
+  <form id="delete-panel" hidden autocomplete="off">
+    <p>This permanently deletes the account <b id="del-name"></b>, its progress, its checkpoints and its stats. It cannot be undone.</p>
+    <label>Type the account name to confirm <input id="del-input" autocomplete="off" spellcheck="false"></label>
+    <div class="del-row"><button id="del-go" class="danger" disabled>Delete forever</button><button id="del-cancel" type="button">Cancel</button></div>
+    <p id="del-msg" role="alert"></p>
+  </form>
+  <button id="restart">Restart</button>
+  <p id="pause-msg" role="status"></p>
+</div>
+<div id="hero-menu" class="screen" hidden role="dialog" aria-modal="true" aria-labelledby="hero-head">
+  <h2 id="hero-head">Choose your character</h2>
+  <div id="hero-grid" role="radiogroup" aria-label="Characters"></div>
+  <p id="hero-info" aria-live="polite"></p>
+  <div class="row"><button id="hero-ok" type="button">Choose</button><button id="hero-cancel" type="button">Back</button></div>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

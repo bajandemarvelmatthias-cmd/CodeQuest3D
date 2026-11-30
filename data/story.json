@@ -1,0 +1,195 @@
+{
+  "start": {
+    "map": 1,
+    "x": 7,
+    "y": 6,
+    "dir": 4
+  },
+  "steps": [
+    {
+      "t": "fx",
+      "name": "fadeout",
+      "args": []
+    },
+    {
+      "t": "audio",
+      "kind": "bgm",
+      "name": "Town3"
+    },
+    {
+      "t": "fx",
+      "name": "fadein",
+      "args": []
+    },
+    {
+      "t": "text",
+      "speaker": "",
+      "face": "",
+      "faceIndex": 0,
+      "lines": [
+        "Long ago, the Source crystal kept Codeterra running. Every",
+        "sign, door, and bridge ran on its code."
+      ]
+    },
+    {
+      "t": "text",
+      "speaker": "",
+      "face": "",
+      "faceIndex": 0,
+      "lines": [
+        "Then one dark night, Lord Glitch, the Bug Queen, ",
+        "came for it."
+      ]
+    },
+    {
+      "t": "fx",
+      "name": "wait",
+      "args": [
+        30
+      ]
+    },
+    {
+      "t": "audio",
+      "kind": "se",
+      "name": "Explosion4"
+    },
+    {
+      "t": "fx",
+      "name": "flash",
+      "args": [
+        [
+          255,
+          255,
+          255,
+          255
+        ],
+        30,
+        true
+      ]
+    },
+    {
+      "t": "fx",
+      "name": "tint",
+      "args": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        30,
+        true
+      ]
+    },
+    {
+      "t": "text",
+      "speaker": "",
+      "face": "",
+      "faceIndex": 7,
+      "lines": [
+        "A new Compiler arrives at the Village..."
+      ]
+    },
+    {
+      "t": "text",
+      "speaker": "",
+      "face": "",
+      "faceIndex": 0,
+      "lines": [
+        "What is your name?"
+      ]
+    },
+    {
+      "t": "nameInput"
+    },
+    {
+      "t": "text",
+      "speaker": "",
+      "face": "",
+      "faceIndex": 0,
+      "lines": [
+        "Welcome, \\N[1]!"
+      ]
+    },
+    {
+      "t": "text",
+      "speaker": "",
+      "face": "",
+      "faceIndex": 0,
+      "lines": [
+        "Perfect code? Not for long. Let the bugs take over!"
+      ]
+    },
+    {
+      "t": "text",
+      "speaker": "",
+      "face": "",
+      "faceIndex": 7,
+      "lines": [
+        "The Source shattered into fragments, and bugs",
+        "spread across the land."
+      ]
+    },
+    {
+      "t": "fx",
+      "name": "wait",
+      "args": [
+        30
+      ]
+    },
+    {
+      "t": "audio",
+      "kind": "se",
+      "name": "Chime1"
+    },
+    {
+      "t": "text",
+      "speaker": "?????",
+      "face": "Evil",
+      "faceIndex": 7,
+      "lines": [
+        "Psst! \\N[1]! Wake up!"
+      ]
+    },
+    {
+      "t": "text",
+      "speaker": "?????",
+      "face": "Evil",
+      "faceIndex": 7,
+      "lines": [
+        "I'm ?????. The Source is broken, and the",
+        "villagers are stuck repeating themselves."
+      ]
+    },
+    {
+      "t": "text",
+      "speaker": "?????",
+      "face": "Evil",
+      "faceIndex": 7,
+      "lines": [
+        "Only a Compiler can collect the fragments",
+        "and stop Lord Glitch. That's you! Talk to",
+        "Elder Print first."
+      ]
+    },
+    {
+      "t": "fx",
+      "name": "tint",
+      "args": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        60,
+        true
+      ]
+    },
+    {
+      "t": "self",
+      "ch": "A",
+      "on": true
+    }
+  ]
+}

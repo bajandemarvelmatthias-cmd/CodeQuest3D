@@ -1,0 +1,21 @@
+{
+  "intro": [
+    "Long ago, the Source gave Codeterra its code.",
+    "Every bridge, every door, every spell obeyed its logic.",
+    "Then Lord Glitch shattered the Source into three fragments.",
+    "Bugs crept into the village, and the code began to fail.",
+    "Only a Compiler can make it whole again."
+  ],
+  "good": [
+    "The last bug is fixed.",
+    "The Source blazes, whole again.",
+    "Across Codeterra, the bridges, doors and lamps run true.",
+    "One Compiler learned to read the code, and Codeterra was saved."
+  ],
+  "bad": [
+    "The fixes were not enough.",
+    "Bugs crawl through every line of Codeterra.",
+    "The village falls silent.",
+    "But a Compiler who studies harder may yet try again."
+  ]
+}

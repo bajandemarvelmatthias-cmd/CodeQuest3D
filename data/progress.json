@@ -1,0 +1,205 @@
+{
+  "switches": {
+    "1": "Boss Open",
+    "2": "Stage 1 Open",
+    "3": "Stage 2 Open",
+    "4": "Fragment 1",
+    "5": "Fragment 2",
+    "6": "Stage 3 Open",
+    "7": "Lord Glitch Defeated",
+    "8": "Bad Ending"
+  },
+  "variables": {
+    "1": "Solved Count",
+    "2": "Boss HP",
+    "3": "Score",
+    "4": "Wrong Answers",
+    "5": "Debug Solved",
+    "6": "Debug Wrong",
+    "7": "Boss Wrong"
+  },
+  "checks": [
+    {
+      "common": 1,
+      "name": "Check Progress",
+      "when": {
+        "var": 1,
+        "gte": 6
+      },
+      "once": 4,
+      "steps": [
+        {
+          "t": "switch",
+          "id": 4,
+          "on": true
+        },
+        {
+          "t": "fx",
+          "name": "wait",
+          "args": [
+            30
+          ]
+        },
+        {
+          "t": "audio",
+          "kind": "se",
+          "name": "Explosion4"
+        },
+        {
+          "t": "fx",
+          "name": "shake",
+          "args": [
+            6,
+            6,
+            60,
+            true
+          ]
+        },
+        {
+          "t": "fx",
+          "name": "flash",
+          "args": [
+            [
+              255,
+              255,
+              255,
+              210
+            ],
+            30,
+            true
+          ]
+        },
+        {
+          "t": "text",
+          "speaker": "",
+          "face": "",
+          "faceIndex": 0,
+          "lines": [
+            "A piece of the Source glows and returns to its place.",
+            "Fragment 1 restored!"
+          ]
+        },
+        {
+          "t": "audio",
+          "kind": "me",
+          "name": "Item"
+        },
+        {
+          "t": "text",
+          "speaker": "?????",
+          "face": "Evil",
+          "faceIndex": 7,
+          "lines": [
+            "You did it! One fragment is back."
+          ]
+        },
+        {
+          "t": "text",
+          "speaker": "?????",
+          "face": "Evil",
+          "faceIndex": 7,
+          "lines": [
+            "But the bugs are still hiding in the village.",
+            "Find them and fix them!"
+          ]
+        },
+        {
+          "t": "switch",
+          "id": 3,
+          "on": true
+        }
+      ]
+    },
+    {
+      "common": 2,
+      "name": "Check Progress 2",
+      "when": {
+        "var": 5,
+        "gte": 6
+      },
+      "once": 5,
+      "steps": [
+        {
+          "t": "switch",
+          "id": 5,
+          "on": true
+        },
+        {
+          "t": "fx",
+          "name": "wait",
+          "args": [
+            30
+          ]
+        },
+        {
+          "t": "audio",
+          "kind": "se",
+          "name": "Explosion4"
+        },
+        {
+          "t": "fx",
+          "name": "shake",
+          "args": [
+            6,
+            6,
+            60,
+            true
+          ]
+        },
+        {
+          "t": "fx",
+          "name": "flash",
+          "args": [
+            [
+              255,
+              255,
+              255,
+              210
+            ],
+            30,
+            true
+          ]
+        },
+        {
+          "t": "text",
+          "speaker": "",
+          "face": "",
+          "faceIndex": 0,
+          "lines": [
+            "Another piece of the Source returns!",
+            "Fragment 2 restored!"
+          ]
+        },
+        {
+          "t": "audio",
+          "kind": "me",
+          "name": "Item"
+        },
+        {
+          "t": "text",
+          "speaker": "",
+          "face": "",
+          "faceIndex": 7,
+          "lines": [
+            "The bugs are gone from the village."
+          ]
+        },
+        {
+          "t": "text",
+          "speaker": "",
+          "face": "",
+          "faceIndex": 7,
+          "lines": [
+            "Lord Glitch hides in the Chief's House.",
+            "Go to the second floor!"
+          ]
+        },
+        {
+          "t": "switch",
+          "id": 6,
+          "on": true
+        }
+      ]
+    }
+  ]
+}

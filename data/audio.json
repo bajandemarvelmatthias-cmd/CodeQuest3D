@@ -1,0 +1,22 @@
+{
+  "_note": "Fill each key with a file path like assets/audio/town.mp3 (.mp3 or .m4a). Empty keys play a synthesized placeholder, or nothing. Right and Wrong are hooks added in phase 6. Stock RPG Maker audio is not reusable.",
+  "bgm": {
+    "Theme3": "",
+    "Town3": ""
+  },
+  "bgs": {},
+  "me": {
+    "Item": "",
+    "Victory3": ""
+  },
+  "se": {
+    "Chime1": "",
+    "Collapse4": "",
+    "Door1": "",
+    "Explosion4": "",
+    "Move1": "",
+    "Open1": "",
+    "Right": "",
+    "Wrong": ""
+  }
+}

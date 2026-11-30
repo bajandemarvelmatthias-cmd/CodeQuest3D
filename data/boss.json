@@ -1,0 +1,394 @@
+{
+  "prompt": [
+    {
+      "speaker": "?????",
+      "face": "Evil",
+      "faceIndex": 7,
+      "lines": [
+        "Once you start, ",
+        "there is no turning back, Ready?"
+      ]
+    }
+  ],
+  "yes": "Yes",
+  "no": "Not yet",
+  "hp": 3,
+  "missVar": 7,
+  "bgm": "Theme3",
+  "intro": [
+    {
+      "speaker": "Lord Glitch",
+      "face": "Monster",
+      "faceIndex": 5,
+      "lines": [
+        "So you collected my fragments..."
+      ]
+    },
+    {
+      "speaker": "Lord Glitch",
+      "face": "Monster",
+      "faceIndex": 5,
+      "lines": [
+        "Fix my bugs if you can, \\N[1]!"
+      ]
+    },
+    {
+      "speaker": "?????",
+      "face": "Evil",
+      "faceIndex": 7,
+      "lines": [
+        "Fix each buggy spell to weaken her."
+      ]
+    },
+    {
+      "speaker": "?????",
+      "face": "Evil",
+      "faceIndex": 7,
+      "lines": [
+        "Careful! You only get one try for each."
+      ]
+    }
+  ],
+  "spells": [
+    {
+      "intro": [
+        {
+          "speaker": "",
+          "face": "",
+          "faceIndex": 5,
+          "lines": [
+            "Lord Glitch casts a buggy JavaScript spell!"
+          ]
+        },
+        {
+          "speaker": "Lord Glitch",
+          "face": "Monster",
+          "faceIndex": 5,
+          "lines": [
+            "// JavaScript",
+            "let x = 3;",
+            "while (x > 0) { attack(); }"
+          ]
+        }
+      ],
+      "options": [
+        "while should be if",
+        "x should start at 0",
+        "x never decreases",
+        "Missing semicolon"
+      ],
+      "answer": 2,
+      "points": 20,
+      "hit": [
+        {
+          "speaker": "",
+          "face": "",
+          "faceIndex": 0,
+          "lines": [
+            "Direct hit! +20 points"
+          ]
+        }
+      ],
+      "hitFx": [
+        "shake"
+      ],
+      "miss": [
+        {
+          "speaker": "",
+          "face": "",
+          "faceIndex": 0,
+          "lines": [
+            "Wrong! Glitch laughs!",
+            "The bug was:",
+            "x never decreases",
+            "The loop needs x-- to end."
+          ]
+        }
+      ]
+    },
+    {
+      "intro": [
+        {
+          "speaker": "",
+          "face": "",
+          "faceIndex": 5,
+          "lines": [
+            "Lord Glitch casts a buggy JavaScript spell!"
+          ]
+        },
+        {
+          "speaker": "Lord Glitch",
+          "face": "Monster",
+          "faceIndex": 5,
+          "lines": [
+            "// JavaScript",
+            "let hp = 0;",
+            "if (hp = 0) { defeated(); }"
+          ]
+        }
+      ],
+      "options": [
+        "= should be ===",
+        "if should be while",
+        "Missing return",
+        "hp should be a string"
+      ],
+      "answer": 0,
+      "points": 20,
+      "hit": [
+        {
+          "speaker": "",
+          "face": "",
+          "faceIndex": 0,
+          "lines": [
+            "Direct hit! +20 points"
+          ]
+        }
+      ],
+      "hitFx": [
+        "shake"
+      ],
+      "miss": [
+        {
+          "speaker": "",
+          "face": "",
+          "faceIndex": 0,
+          "lines": [
+            "Wrong! Glitch laughs!",
+            "The bug was:",
+            "= should be ===",
+            "= assigns a value, while === compares."
+          ]
+        }
+      ]
+    },
+    {
+      "intro": [
+        {
+          "speaker": "",
+          "face": "",
+          "faceIndex": 5,
+          "lines": [
+            "Lord Glitch casts a buggy JavaScript spell!"
+          ]
+        },
+        {
+          "speaker": "Lord Glitch",
+          "face": "Monster",
+          "faceIndex": 5,
+          "lines": [
+            "// JavaScript",
+            "const hp = 10;",
+            "hp = hp - 3;"
+          ]
+        }
+      ],
+      "options": [
+        "hp should be a string",
+        "Missing semicolon",
+        "const cannot be changed, use let",
+        "- should be +"
+      ],
+      "answer": 2,
+      "points": 20,
+      "hit": [
+        {
+          "speaker": "",
+          "face": "",
+          "faceIndex": 0,
+          "lines": [
+            "Direct hit! +20 points"
+          ]
+        }
+      ],
+      "hitFx": [
+        "shake"
+      ],
+      "miss": [
+        {
+          "speaker": "",
+          "face": "",
+          "faceIndex": 0,
+          "lines": [
+            "Wrong! Glitch laughs!",
+            "The bug was:",
+            "const cannot be changed, use let",
+            "A const value cannot be reassigned. Declare hp with let."
+          ]
+        }
+      ]
+    }
+  ],
+  "win": [
+    {
+      "t": "fx",
+      "name": "fadebgm",
+      "args": [
+        2
+      ]
+    },
+    {
+      "t": "switch",
+      "id": 7,
+      "on": true
+    },
+    {
+      "t": "audio",
+      "kind": "se",
+      "name": "Collapse4"
+    },
+    {
+      "t": "fx",
+      "name": "flash",
+      "args": [
+        [
+          255,
+          255,
+          255,
+          255
+        ],
+        40,
+        true
+      ]
+    },
+    {
+      "t": "text",
+      "speaker": "Lord Glitch",
+      "face": "Monster",
+      "faceIndex": 5,
+      "lines": [
+        "Impossible... my bugs... fixed?!"
+      ]
+    },
+    {
+      "t": "audio",
+      "kind": "me",
+      "name": "Victory3"
+    },
+    {
+      "t": "text",
+      "speaker": "",
+      "face": "",
+      "faceIndex": 0,
+      "lines": [
+        "The Source glows and is whole again.",
+        "Fragment 3 restored!"
+      ]
+    },
+    {
+      "t": "text",
+      "speaker": "?????",
+      "face": "Evil",
+      "faceIndex": 7,
+      "lines": [
+        "You did it, Compiler! Codeterra is saved!"
+      ]
+    },
+    {
+      "t": "text",
+      "speaker": "",
+      "face": "",
+      "faceIndex": 0,
+      "lines": [
+        "Final score: \\V[3] points"
+      ]
+    },
+    {
+      "t": "text",
+      "speaker": "",
+      "face": "",
+      "faceIndex": 0,
+      "lines": [
+        "Codeterra is restored."
+      ]
+    },
+    {
+      "t": "self",
+      "ch": "A",
+      "on": true
+    }
+  ],
+  "lose": [
+    {
+      "t": "fx",
+      "name": "fadebgm",
+      "args": [
+        2
+      ]
+    },
+    {
+      "t": "switch",
+      "id": 8,
+      "on": true
+    },
+    {
+      "t": "audio",
+      "kind": "se",
+      "name": "Collapse4"
+    },
+    {
+      "t": "fx",
+      "name": "tint",
+      "args": [
+        [
+          51,
+          -102,
+          -68,
+          204
+        ],
+        60,
+        true
+      ]
+    },
+    {
+      "t": "text",
+      "speaker": "Lord Glitch",
+      "face": "Monster",
+      "faceIndex": 5,
+      "lines": [
+        "Hahaha! Your fixes were not enough!"
+      ]
+    },
+    {
+      "t": "text",
+      "speaker": "Lord Glitch",
+      "face": "Monster",
+      "faceIndex": 5,
+      "lines": [
+        "The Source is mine.",
+        "Let the bugs rule Codeterra!"
+      ]
+    },
+    {
+      "t": "text",
+      "speaker": "?????",
+      "face": "Evil",
+      "faceIndex": 7,
+      "lines": [
+        "The bugs are spreading...",
+        "We should have studied more."
+      ]
+    },
+    {
+      "t": "text",
+      "speaker": "",
+      "face": "",
+      "faceIndex": 0,
+      "lines": [
+        "Final score: \\V[3] points"
+      ]
+    },
+    {
+      "t": "text",
+      "speaker": "",
+      "face": "",
+      "faceIndex": 0,
+      "lines": [
+        "Codeterra remains corrupted."
+      ]
+    },
+    {
+      "t": "title"
+    }
+  ]
+}

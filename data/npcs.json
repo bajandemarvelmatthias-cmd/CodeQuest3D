@@ -1,0 +1,583 @@
+[
+  {
+    "id": "2:19",
+    "map": 2,
+    "name": "Guard Boole",
+    "x": 13,
+    "y": 21,
+    "sprite": {
+      "name": "People1",
+      "index": 6,
+      "dir": 2
+    },
+    "pages": [
+      {
+        "when": {},
+        "trigger": "touch",
+        "lines": [
+          {
+            "speaker": "Guard Boole",
+            "face": "People1",
+            "faceIndex": 6,
+            "lines": [
+              "Halt! You cannot cross this bridge!",
+              "Talk to Elder Print first."
+            ]
+          },
+          {
+            "speaker": "Guard Boole",
+            "face": "People1",
+            "faceIndex": 6,
+            "lines": [
+              "He's inside the house next to yours."
+            ]
+          }
+        ]
+      },
+      {
+        "when": {
+          "s1": 2
+        },
+        "trigger": "action",
+        "quiz": "guard-boole-concept"
+      },
+      {
+        "when": {
+          "self": "A"
+        },
+        "trigger": "action",
+        "lines": [
+          {
+            "speaker": "Guard Boole",
+            "face": "People1",
+            "faceIndex": 6,
+            "lines": [
+              "You may pass, \\N[1]!"
+            ]
+          }
+        ]
+      },
+      {
+        "when": {
+          "s1": 3
+        },
+        "trigger": "action",
+        "quiz": "guard-boole-bug"
+      },
+      {
+        "when": {
+          "self": "B"
+        },
+        "trigger": "action",
+        "lines": [
+          {
+            "speaker": "Guard Boole",
+            "face": "People1",
+            "faceIndex": 6,
+            "lines": [
+              "Thanks for fixing my code!"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "2:20",
+    "map": 2,
+    "name": "Sky",
+    "x": 14,
+    "y": 9,
+    "sprite": {
+      "name": "Nature",
+      "index": 3,
+      "dir": 2
+    },
+    "pages": [
+      {
+        "when": {},
+        "trigger": "action",
+        "lines": [
+          {
+            "speaker": "Sky",
+            "face": "Nature",
+            "faceIndex": 3,
+            "lines": [
+              "PANO MO NALAMAN NA ILONGGO AKO?",
+              "DAHIL BA SA PORMA KO?"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "2:21",
+    "map": 2,
+    "name": "Ferryman Iter",
+    "x": 14,
+    "y": 16,
+    "sprite": {
+      "name": "People1",
+      "index": 2,
+      "dir": 4
+    },
+    "pages": [
+      {
+        "when": {
+          "s1": 2
+        },
+        "trigger": "action",
+        "quiz": "ferryman-iter-concept"
+      },
+      {
+        "when": {
+          "self": "A"
+        },
+        "trigger": "action",
+        "lines": [
+          {
+            "speaker": "Ferryman Iter",
+            "face": "People1",
+            "faceIndex": 2,
+            "lines": [
+              "Thanks again, \\N[1]!"
+            ]
+          }
+        ]
+      },
+      {
+        "when": {
+          "s1": 3
+        },
+        "trigger": "action",
+        "quiz": "ferryman-iter-bug"
+      },
+      {
+        "when": {
+          "self": "B"
+        },
+        "trigger": "action",
+        "lines": [
+          {
+            "speaker": "Ferryman Iter",
+            "face": "People1",
+            "faceIndex": 2,
+            "lines": [
+              "Thanks again, \\N[1]!"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "2:22",
+    "map": 2,
+    "name": "Farmer Var",
+    "x": 9,
+    "y": 14,
+    "sprite": {
+      "name": "People2",
+      "index": 0,
+      "dir": 6
+    },
+    "pages": [
+      {
+        "when": {
+          "s1": 2
+        },
+        "trigger": "action",
+        "quiz": "farmer-var-concept"
+      },
+      {
+        "when": {
+          "self": "A"
+        },
+        "trigger": "action",
+        "lines": [
+          {
+            "speaker": "Farmer Var",
+            "face": "People2",
+            "faceIndex": 0,
+            "lines": [
+              "Thanks again, \\N[1]!"
+            ]
+          }
+        ]
+      },
+      {
+        "when": {
+          "s1": 3
+        },
+        "trigger": "action",
+        "quiz": "farmer-var-bug"
+      },
+      {
+        "when": {
+          "self": "B"
+        },
+        "trigger": "action",
+        "lines": [
+          {
+            "speaker": "Farmer Var",
+            "face": "People2",
+            "faceIndex": 0,
+            "lines": [
+              "Thanks again, \\N[1]!"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "3:6",
+    "map": 3,
+    "name": "Innkeeper Endless",
+    "x": 5,
+    "y": 5,
+    "sprite": {
+      "name": "People1",
+      "index": 7,
+      "dir": 2
+    },
+    "pages": [
+      {
+        "when": {},
+        "trigger": "action",
+        "quiz": "innkeeper-endless-unscored"
+      },
+      {
+        "when": {
+          "s1": 2,
+          "s2": 3
+        },
+        "trigger": "action",
+        "lines": []
+      },
+      {
+        "when": {
+          "self": "A"
+        },
+        "trigger": "action",
+        "lines": []
+      }
+    ]
+  },
+  {
+    "id": "4:7",
+    "map": 4,
+    "name": "The Chief",
+    "x": 9,
+    "y": 5,
+    "sprite": {
+      "name": "People3",
+      "index": 4,
+      "dir": 2
+    },
+    "pages": [
+      {
+        "when": {},
+        "trigger": "action",
+        "lines": [
+          {
+            "speaker": "The Chief",
+            "face": "People3",
+            "faceIndex": 4,
+            "lines": [
+              "Codeterra is falling apart.",
+              "The stairs are sealed until the villagers'",
+              "code is fixed."
+            ]
+          }
+        ]
+      },
+      {
+        "when": {
+          "s1": 6
+        },
+        "trigger": "action",
+        "lines": [
+          {
+            "speaker": "The Chief",
+            "face": "People3",
+            "faceIndex": 4,
+            "lines": [
+              "You restored two fragments!",
+              "Lord Glitch waits on the second floor."
+            ]
+          },
+          {
+            "speaker": "The Chief",
+            "face": "People3",
+            "faceIndex": 4,
+            "lines": [
+              "Take your time and review your code.",
+              "You can do this. \\N[1]."
+            ]
+          }
+        ]
+      },
+      {
+        "when": {
+          "s1": 7
+        },
+        "trigger": "action",
+        "lines": [
+          {
+            "speaker": "The Chief",
+            "face": "People3",
+            "faceIndex": 4,
+            "lines": [
+              "You saved Codeterra, \\N[1].",
+              "We will never forget you."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "5:7",
+    "map": 5,
+    "name": "Lord Glitch",
+    "x": 10,
+    "y": 7,
+    "sprite": {
+      "name": "Monster",
+      "index": 5,
+      "dir": 2
+    },
+    "pages": [
+      {
+        "when": {
+          "s1": 6
+        },
+        "trigger": "action",
+        "boss": true
+      },
+      {
+        "when": {
+          "self": "A"
+        },
+        "trigger": "action",
+        "lines": []
+      }
+    ]
+  },
+  {
+    "id": "6:5",
+    "map": 6,
+    "name": "Barkeep Logic",
+    "x": 5,
+    "y": 5,
+    "sprite": {
+      "name": "People1",
+      "index": 4,
+      "dir": 2
+    },
+    "pages": [
+      {
+        "when": {},
+        "trigger": "action",
+        "quiz": "barkeep-logic-unscored"
+      },
+      {
+        "when": {
+          "s1": 2,
+          "s2": 3
+        },
+        "trigger": "action",
+        "lines": []
+      },
+      {
+        "when": {
+          "self": "A"
+        },
+        "trigger": "action",
+        "lines": []
+      }
+    ]
+  },
+  {
+    "id": "7:3",
+    "map": 7,
+    "name": "Smith Func",
+    "x": 7,
+    "y": 6,
+    "sprite": {
+      "name": "People2",
+      "index": 6,
+      "dir": 2
+    },
+    "pages": [
+      {
+        "when": {
+          "s1": 2
+        },
+        "trigger": "action",
+        "quiz": "smith-func-concept"
+      },
+      {
+        "when": {
+          "self": "A"
+        },
+        "trigger": "action",
+        "lines": [
+          {
+            "speaker": "",
+            "face": "",
+            "faceIndex": 0,
+            "lines": [
+              "Thankyou, \\N[1]!"
+            ]
+          }
+        ]
+      },
+      {
+        "when": {
+          "s1": 3
+        },
+        "trigger": "action",
+        "quiz": "smith-func-bug"
+      },
+      {
+        "when": {
+          "self": "B"
+        },
+        "trigger": "action",
+        "lines": [
+          {
+            "speaker": "",
+            "face": "",
+            "faceIndex": 0,
+            "lines": [
+              "Thankyou, \\N[1]!"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "8:3",
+    "map": 8,
+    "name": "Elder Print",
+    "x": 8,
+    "y": 6,
+    "sprite": {
+      "name": "People4",
+      "index": 4,
+      "dir": 2
+    },
+    "pages": [
+      {
+        "when": {},
+        "trigger": "action",
+        "quiz": "elder-print-concept"
+      },
+      {
+        "when": {
+          "self": "A"
+        },
+        "trigger": "action",
+        "lines": [
+          {
+            "speaker": "Elder Print",
+            "face": "People4",
+            "faceIndex": 4,
+            "lines": [
+              "Go on, \\N[1].",
+              "Help the villagers fix their code!"
+            ]
+          }
+        ]
+      },
+      {
+        "when": {
+          "s1": 3
+        },
+        "trigger": "action",
+        "quiz": "elder-print-bug"
+      },
+      {
+        "when": {
+          "self": "B"
+        },
+        "trigger": "action",
+        "lines": [
+          {
+            "speaker": "Elder Print",
+            "face": "People4",
+            "faceIndex": 4,
+            "lines": [
+              "Go on, \\N[1].",
+              "Help the villagers fix their code!"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "9:3",
+    "map": 9,
+    "name": "Merchant Data",
+    "x": 8,
+    "y": 4,
+    "sprite": {
+      "name": "People1",
+      "index": 3,
+      "dir": 2
+    },
+    "pages": [
+      {
+        "when": {
+          "s1": 2
+        },
+        "trigger": "action",
+        "quiz": "merchant-data-concept"
+      },
+      {
+        "when": {
+          "self": "A"
+        },
+        "trigger": "action",
+        "lines": [
+          {
+            "speaker": "Merchant Data",
+            "face": "People1",
+            "faceIndex": 3,
+            "lines": [
+              "Thanks again, \\N[1]"
+            ]
+          }
+        ]
+      },
+      {
+        "when": {
+          "s1": 3
+        },
+        "trigger": "action",
+        "quiz": "merchant-data-bug"
+      },
+      {
+        "when": {
+          "self": "B"
+        },
+        "trigger": "action",
+        "lines": [
+          {
+            "speaker": "Merchant Data",
+            "face": "People1",
+            "faceIndex": 3,
+            "lines": [
+              "Thanks again, \\N[1]"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]
