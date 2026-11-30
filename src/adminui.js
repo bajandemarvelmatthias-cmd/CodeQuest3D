@@ -11,7 +11,8 @@ const el = (tag, props = {}, ...kids) => {
 // accounts, user: who is logged in. Every action asks `accounts.can` again, so hiding a tab is never the only guard.
 // current(): { quiz, spells } of the live data. quizStore: from createQuizStore. onSaved(): re-applies the edits to the game.
 export function createAdminPanel(root, { accounts, user, current, quizStore, onSaved }) {
-  let tab = "quiz";
+  const unread = () => accounts.notices(user).filter((n) => !n.read).length;
+  let tab = unread() ? "players" : "quiz"; // new registrations come first
   let sel = 0; // index in listItems
   let msg = { text: "", err: false };
   const say = (text, err = false) => { msg = { text, err }; };
@@ -71,6 +72,29 @@ export function createAdminPanel(root, { accounts, user, current, quizStore, onS
     ];
   }
 
+  function playersTab() {
+    const news = accounts.notices(user).filter((n) => !n.read);
+    const out = [];
+    if (news.length) {
+      const seen = el("button", { type: "button", textContent: "Mark all as read" });
+      seen.onclick = () => { accounts.markRead(user); render(); };
+      out.push(el("fieldset", {}, el("legend", { textContent: `New registrations (${news.length})` }),
+        ...news.map((n) => el("p", { textContent: `${n.name} registered on ${new Date(n.at).toLocaleString()}.` })), seen));
+    }
+    const rows = accounts.list(user);
+    if (!rows.length) out.push(el("p", { textContent: "No players have registered yet." }));
+    for (const r of rows) {
+      const b = el("button", { type: "button", textContent: r.active ? "Deactivate" : "Activate" });
+      b.onclick = () => {
+        const w = accounts.setActive(user, r.id, !r.active);
+        say(w.ok ? `${r.name} is now ${r.active ? "deactivated" : "active"}.` : w.error, !w.ok);
+        render();
+      };
+      out.push(el("div", { className: "ad-row" }, el("span", { className: "ad-name", textContent: `${r.name} (${r.active ? "active" : "deactivated"})` }), b));
+    }
+    return out;
+  }
+
   function passwordTab() {
     const field = (label, auto) => el("label", {}, label, el("input", { type: "password", autocomplete: auto, maxLength: 64 }));
     const [cur, next, again] = [field("Current password", "current-password"), field("New password (8 or more characters)", "new-password"), field("Repeat new password", "new-password")];
@@ -88,11 +112,12 @@ export function createAdminPanel(root, { accounts, user, current, quizStore, onS
 
   function render() {
     root.replaceChildren();
-    if (!accounts.can(user, "quiz.edit")) return root.append(el("p", { textContent: "Only the admin can open this." }));
+    if (!accounts.can(user, "quiz.edit") || !accounts.can(user, "players.manage")) return root.append(el("p", { textContent: "Only the admin can open this." }));
     const tabs = el("div", { className: "ad-tabs" });
-    for (const [id, label] of [["quiz", "Questions"], ["password", "Password"]]) {
+    for (const [id, label] of [["quiz", "Questions"], ["players", unread() ? `Players (${unread()} new)` : "Players"], ["password", "Password"]]) {
       const b = el("button", { type: "button", textContent: label });
       b.setAttribute("aria-pressed", String(tab === id));
+      if (id === "players") playersBtn = b;
       if (tab === id) b.classList.add("sel");
       b.onclick = () => { tab = id; say(""); render(); };
       tabs.append(b);
@@ -100,8 +125,15 @@ export function createAdminPanel(root, { accounts, user, current, quizStore, onS
     const warn = accounts.usingDefault(user) ? [el("p", { className: "err", textContent: "This account still uses the default password. Change it in the Password tab." })] : [];
     const p = el("p", { className: msg.err ? "err" : "", textContent: msg.text });
     p.setAttribute("role", "status");
-    root.append(tabs, el("div", { className: "ad-main" }, ...warn, ...(tab === "quiz" ? quizTab() : passwordTab()), p));
+    root.append(tabs, el("div", { className: "ad-main" }, ...warn, ...(tab === "quiz" ? quizTab() : tab === "players" ? playersTab() : passwordTab()), p));
   }
+
+  // A player registered in another tab of this browser: update the badge, and the list unless the admin is editing a question.
+  let playersBtn;
+  addEventListener("storage", () => {
+    if (tab !== "quiz") return render();
+    if (playersBtn) playersBtn.textContent = unread() ? `Players (${unread()} new)` : "Players";
+  });
 
   return { render };
 }

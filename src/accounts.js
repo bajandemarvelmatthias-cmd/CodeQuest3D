@@ -7,10 +7,11 @@ const NAME = /^[A-Za-z0-9_ -]{3,16}$/;
 // shortcut: the account and its role live in localStorage next to the rest, so anyone with dev tools can change them. This is RBAC for the UI and the data layer, not security. A server must enforce it when the game gets one.
 export const ADMIN = "admin";
 export const DEFAULT_ADMIN_PASSWORD = "admin1234";
-const PERMS = { admin: ["quiz.edit", "admin.password"], player: [] };
+const PERMS = { admin: ["quiz.edit", "admin.password", "players.manage"], player: [] };
 const roleOf = (id) => (id === ADMIN ? "admin" : "player");
 const allowed = (id, perm) => PERMS[roleOf(id)].includes(perm);
 const players = (d) => Object.keys(d.users).filter((id) => id !== ADMIN);
+const isActive = (u) => u.active !== false; // accounts made before deactivation existed count as active
 
 async function hash(pw, salt) {
   const text = `${salt}:${pw}`;
@@ -53,7 +54,8 @@ export function createAccounts(store, session) {
     current: () => {
       try {
         const n = tab().getItem(SESSION);
-        return n && read().users[n] ? n : null;
+        const u = n && read().users[n];
+        return u && isActive(u) ? n : null; // a deactivated account is logged out on its next reload
       } catch {
         return null;
       }
@@ -68,7 +70,8 @@ export function createAccounts(store, session) {
       const id = name.toLowerCase();
       if (d.users[id]) return { ok: false, error: "That name is taken. Log in instead." };
       const s = salt();
-      d.users[id] = { name, salt: s, hash: await hash(pw, s) };
+      d.users[id] = { name, salt: s, hash: await hash(pw, s), active: true, at: Date.now() };
+      (d.notices ??= []).push({ id, name, at: Date.now(), read: false }); // the admin sees this on the dashboard
       d.last = id;
       if (!write(d)) return { ok: false, error: "Could not save the account. Is storage disabled?" };
       remember(id);
@@ -83,20 +86,33 @@ export function createAccounts(store, session) {
       }
       const u = d.users[id];
       if (!u || u.hash !== (await hash(pw, u.salt))) return { ok: false, error: "Wrong name or password." };
+      if (!isActive(u)) return { ok: false, error: "This account is deactivated. Ask the admin to activate it." };
       if (id !== ADMIN) d.last = id;
       write(d);
       remember(id);
       return { ok: true, user: id };
     },
-    // Removes the account itself. Its saves go with wipeUser in save.js.
-    remove(id) {
+    // Admin only: every player with the state of the account. Nothing is ever deleted, only switched off and on.
+    list(actor) {
       const d = read();
-      if (!d.users[id] || id === ADMIN) return false;
-      delete d.users[id];
-      if (d.last === id) d.last = players(d)[0] ?? "";
-      if (!write(d)) return false;
-      try { tab().removeItem(SESSION); } catch { /* the tab forgets it on close */ }
-      return true;
+      if (!this.can(actor, "players.manage")) return [];
+      return players(d).map((id) => ({ id, name: d.users[id].name, active: isActive(d.users[id]), at: d.users[id].at ?? 0 }));
+    },
+    setActive(actor, id, on) {
+      const d = read();
+      if (!this.can(actor, "players.manage") || id === ADMIN || !d.users[id]) return { ok: false, error: "Only the admin can do this." };
+      d.users[id].active = !!on;
+      return write(d) ? { ok: true } : { ok: false, error: "Could not save. Is storage disabled?" };
+    },
+    // Registration notices for the admin, newest first.
+    notices(actor) {
+      return this.can(actor, "players.manage") ? (read().notices ?? []).slice().reverse() : [];
+    },
+    markRead(actor) {
+      const d = read();
+      if (!this.can(actor, "players.manage")) return false;
+      (d.notices ?? []).forEach((n) => { n.read = true; });
+      return write(d);
     },
     role: (id) => roleOf(id),
     // Asked fresh every time, so the answer never goes stale.

@@ -8,7 +8,7 @@ import { loadModels } from "./models.js";
 import { createGame, replaceTokens } from "./game.js";
 import { createFlow, hudLine } from "./flow.js";
 import { createUI } from "./ui.js";
-import { save, load, clear, setUser, wipeUser, saveCheckpoint, loadCheckpoint, listCheckpoints } from "./save.js";
+import { save, load, clear, setUser, saveCheckpoint, loadCheckpoint, listCheckpoints } from "./save.js";
 import { createAccounts } from "./accounts.js";
 import { createQuizStore, pristine, applyEdits } from "./quizedit.js";
 import { createAdminPanel } from "./adminui.js";
@@ -584,39 +584,8 @@ async function start() {
     accounts.logout();
     location.reload();
   };
-  // Delete account: the player types the account name before the button works.
-  const delPanel = document.getElementById("delete-panel");
-  const delInput = document.getElementById("del-input");
-  const delGo = document.getElementById("del-go");
-  document.getElementById("del-name").textContent = accounts.displayName(user);
-  const delReset = () => {
-    delInput.value = "";
-    delGo.disabled = true;
-    document.getElementById("del-msg").textContent = "";
-  };
-  document.getElementById("delete-account").onclick = () => {
-    delPanel.hidden = !delPanel.hidden;
-    document.getElementById("delete-account").setAttribute("aria-expanded", String(!delPanel.hidden));
-    delReset();
-    if (!delPanel.hidden) delInput.focus();
-  };
-  document.getElementById("del-cancel").onclick = () => {
-    delPanel.hidden = true;
-    document.getElementById("delete-account").setAttribute("aria-expanded", "false");
-    delReset();
-  };
-  delInput.oninput = () => { delGo.disabled = delInput.value.trim() !== accounts.displayName(user); };
-  delPanel.onsubmit = (e) => {
-    e.preventDefault();
-    if (delInput.value.trim() !== accounts.displayName(user)) return; // the disabled button can be bypassed with Enter
-    stats = null; // no more stats writes for a deleted account
-    if (!wipeUser() || !accounts.remove(user)) {
-      document.getElementById("del-msg").textContent = "Could not delete the account. Is storage disabled?";
-      return;
-    }
-    setUser("");
-    location.reload(); // back to the register screen
-  };
+  // The admin can deactivate this account from another tab: leave to the login screen when that happens.
+  addEventListener("storage", () => { if (!accounts.current()) { stats = null; location.reload(); } });
 
   const saved = load();
   let pick;
