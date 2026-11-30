@@ -247,10 +247,14 @@ async function start() {
 
   // Esc and tab blur release the pointer lock. Show the pause menu then, unless a dialogue is open.
   let stats = null; // created after login, every account has its own
+  let refreshStats = () => {}; // re-draws the Stats list when the pause menu opens, so it is never stale
   const syncPause = () => {
     if (!playing) return;
     const lost = !player.locked();
-    if (lost) stats?.flush();
+    if (lost) {
+      stats?.flush();
+      refreshStats();
+    }
     ui.pause(lost && !ui.busy);
     if (lost) prompt.hidden = true;
   };
@@ -327,6 +331,7 @@ async function start() {
     const h = hudLine(game.state);
     ui.hud(h.score, h.fragments, h.objective);
     if (!leaving && game.state.name && !save(game.state)) ui.notice("Could not save your progress.");
+    stats?.flush(); // the admin sees the counters with the progress, not 5 seconds later
   };
 
   // Village light, sky color, fog and weather for this frame. Rooms keep their fixed look from applyEnv.
@@ -541,6 +546,7 @@ async function start() {
       ["Slots in use", `${slots} of 3`],
     ];
   });
+  refreshStats = () => { if (!document.getElementById("stats-panel").hidden) statsPanel.render(); };
   document.getElementById("stats").onclick = () => {
     const panel = document.getElementById("stats-panel");
     panel.hidden = !panel.hidden;
