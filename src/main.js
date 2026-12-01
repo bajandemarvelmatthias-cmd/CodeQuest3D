@@ -12,7 +12,7 @@ import { save, load, loadFor, clear, setUser, saveCheckpoint, loadCheckpoint, li
 import { createAccounts } from "./accounts.js";
 import { createQuizStore, pristine, applyEdits } from "./quizedit.js";
 import { createAdminPanel } from "./adminui.js";
-import { createStats, readStats, fmtTime, fmtDist } from "./stats.js";
+import { createStats } from "./stats.js";
 import { createStatsPanel } from "./statsui.js";
 import { createCheckpointPanel } from "./checkpointui.js";
 import { defaults, loadSettings, saveSettings, textMs, HEROES } from "./settings.js";
@@ -23,16 +23,12 @@ import { makePortraits } from "./portrait.js";
 import { createHeroMenu } from "./heroui.js";
 import { createCutscene } from "./cutscene.js";
 import { getSelf, sw, vr, score, fragments, objective } from "./state.js";
-import { skyAt, clockText, START } from "./daynight.js";
-import { createWeather } from "./weather.js";
 import { createSky } from "./sky.js";
-import { createFog } from "./fog.js";
-import { createTorch, TORCH_KEY } from "./torch.js";
 import { grainDataUrl } from "./grain.js";
 import { createRig } from "./gait.js";
 import { createMinimap, radarItems, pendingIds } from "./minimap.js";
 
-const VIEW_KEY = "KeyV"; // first and third person, like the torch key T it is not rebindable
+const VIEW_KEY = "KeyV"; // first and third person, not rebindable
 const NEAR = 2.5; // meters: a door or villager this close shows its prompt, no need to aim
 const canvas = document.getElementById("game");
 const prompt = document.getElementById("prompt");
@@ -56,7 +52,7 @@ async function start() {
   renderer.shadowMap.type = THREE.PCFSoftShadowMap; // soft edges
   const scene = new THREE.Scene();
   const hemi = new THREE.HemisphereLight(0xffffff, 0x556b45, 1.1);
-  // One directional light: the sun by day, the moon by night. Its shadow box follows the player.
+  // One directional light: the sun. Its shadow box follows the player.
   const sun = new THREE.DirectionalLight(0xfff2d6, 1.4);
   const SHADOW_R = 32;
   Object.assign(sun.shadow.camera, { left: -SHADOW_R, right: SHADOW_R, top: SHADOW_R, bottom: -SHADOW_R, near: 1, far: 220 });
@@ -65,30 +61,23 @@ async function start() {
   sun.shadow.bias = -0.0004;
   sun.shadow.normalBias = 0.04;
   scene.add(hemi, sun, sun.target);
-  const VILLAGE_ENV = { bg: 0x9ec9e8, fog: [25, 70], hemi: 1.1, sun: 1.4 };
-  // Sky, fog and light per map. Rooms have no sun to speak of and no fog.
+  const VILLAGE_ENV = { bg: 0x80dbdb, ground: 0x556b45, hemi: 1.1, sun: 1.5 }; // the village stays in daylight
+  // Sky and light per map. Rooms have no sun to speak of.
   function applyEnv(env) {
     scene.background = new THREE.Color(env.bg);
-    scene.fog = env.fog ? new THREE.Fog(env.bg, ...env.fog) : null;
     hemi.intensity = env.hemi;
     hemi.color.setHex(env.tint ?? 0xffffff);
-    hemi.groundColor.setHex(env.fog ? 0x556b45 : 0x4a3626);
+    hemi.groundColor.setHex(env.ground ?? 0x4a3626);
     sun.intensity = env.sun;
   }
 
   const camera = new THREE.PerspectiveCamera(config.fov, 1, 0.1, 300); // far beyond the sun disc at 160 m
-  scene.add(camera); // the torch hangs off the camera
   const skyFx = createSky(scene, camera);
-  const fogFx = createFog(grid.w * CELL, grid.h * CELL);
-  scene.add(fogFx.group);
-  const weather = createWeather();
-  let gameTime = START; // seconds into the 10 minute day and night cycle
   const mapName = (id) => maps.find((m) => m.id === id).name;
   const models = await loadModels([...MODEL_NAMES, ...ROOM_MODEL_NAMES]);
-  const torch = createTorch(camera, models);
 
   // The hero for third person: the chosen character's model (settings.hero), or a plain pillar if the model is missing.
-  // Faces +z like the other characters (a guess until seen). The torch moves onto it in third person.
+  // Faces +z like the other characters (a guess until seen).
   const avatar = new THREE.Group();
   const body = new THREE.Group();
   avatar.add(body);
@@ -154,7 +143,6 @@ async function start() {
     const bgm = maps.find((x) => x.id === id).bgm;
     if (bgm) audio.play("bgm", bgm); // null keeps the current music, as in RPG Maker
     skyFx.show(inVillage);
-    fogFx.show(inVillage);
     applyEnv(world.env);
     player.setWorld(world.walk ?? world.grid, world.boxes, at ?? { x: cellCenter(x), z: cellCenter(y), yaw: id === 2 ? Math.PI : 0 }, world.ground);
     refreshSeal();
@@ -294,7 +282,6 @@ async function start() {
         const page = t.door ? game.pickDoor(t.door) : { to: t.to };
         if (page?.to) {
           audio.play("se", page.se);
-          stats?.add("doors");
           await fx.fade(true);
           try {
             enter(page.to.map, page.to.x, page.to.y);
@@ -303,7 +290,6 @@ async function start() {
           }
         } else if (page?.lines) await flow.message(page.lines);
       } else {
-        stats?.add("talks");
         applyEdits(base, data, quizStore.load()); // the admin may have saved new questions since this tab started
         await flow.talk(t.id);
       }
@@ -334,78 +320,29 @@ async function start() {
     stats?.flush(); // the admin sees the counters with the progress, not 5 seconds later
   };
 
-  // Village light, sky color, fog and weather for this frame. Rooms keep their fixed look from applyEnv.
-  const NIGHT_HEMI = new THREE.Color(0x8090c0);
-  const sunColor = new THREE.Color();
+  // The sun never moves. Only its shadow box follows the player, snapped to shadow texels so the shadows do not shimmer.
+  const SUN_DIR = new THREE.Vector3(0.729, 0.588, 0.35).normalize();
+  const SUN_RIGHT = new THREE.Vector3(0, 1, 0).cross(SUN_DIR).normalize();
+  const SUN_UP = SUN_DIR.clone().cross(SUN_RIGHT);
   const lightAt = new THREE.Vector3();
-  const envLine = document.getElementById("envline");
-  let envText = "";
-  const now = { rain: 0, day: 1, fog: 0 }; // read by the stats
-  function climate(dt) {
-    const wx = weather.update(dt);
-    const sk = skyAt(gameTime, wx);
-    now.rain = wx.rain;
-    now.day = sk.day;
-    const flash = skyFx.update(dt, sk.sunDir, sk.moonDir, wx, sk.day);
-    scene.background.setRGB(...sk.bg).lerp(sunColor.setScalar(1), flash * 0.35);
-    if (scene.fog) {
-      scene.fog.color.copy(scene.background);
-      const patch = (now.fog = fogFx.update(dt, player.pos(), world.ground, scene.background, sk.day)); // 0..1 inside a fog bank
-      scene.fog.near = (25 - wx.rain * 17) * (1 - patch * 0.85);
-      scene.fog.far = (70 - wx.rain * 40) * (1 - patch * 0.7);
-    }
-    hemi.intensity = sk.hemiI + flash * 1.2;
-    hemi.color.setHex(0xffffff).lerp(NIGHT_HEMI, 1 - sk.day);
-    const bySun = sk.sunI >= sk.moonI;
-    const dir = bySun ? sk.sunDir : sk.moonDir;
-    sun.intensity = Math.max(sk.sunI, sk.moonI);
-    sun.color.setRGB(...sk.sunColor).lerp(sunColor.setHex(0x9db4ff), bySun ? 0 : 1);
-    // Shadow box follows the player, snapped to shadow texels so the shadows do not shimmer.
+  function followSun() {
     const p = player.pos();
     lightAt.set(p.x, 0, p.z);
-    const right = new THREE.Vector3(0, 1, 0).cross(new THREE.Vector3(...dir)).normalize();
-    const upL = new THREE.Vector3(...dir).cross(right);
     const texel = (SHADOW_R * 2) / 2048;
-    lightAt.addScaledVector(right, Math.round(lightAt.dot(right) / texel) * texel - lightAt.dot(right));
-    lightAt.addScaledVector(upL, Math.round(lightAt.dot(upL) / texel) * texel - lightAt.dot(upL));
+    lightAt.addScaledVector(SUN_RIGHT, Math.round(lightAt.dot(SUN_RIGHT) / texel) * texel - lightAt.dot(SUN_RIGHT));
+    lightAt.addScaledVector(SUN_UP, Math.round(lightAt.dot(SUN_UP) / texel) * texel - lightAt.dot(SUN_UP));
     sun.target.position.copy(lightAt);
-    sun.position.copy(lightAt).addScaledVector(new THREE.Vector3(...dir), 90);
-    const text = `${clockText(gameTime)} ${sk.isDay ? "Day" : "Night"} · ${wx.name} · [${TORCH_KEY.replace("Key", "")}] torch`;
-    if (text !== envText && envLine) envLine.textContent = envText = text;
-    return { lampI: sk.lampI, wind: 0.25 + wx.rain * 0.5 };
+    sun.position.copy(lightAt).addScaledVector(SUN_DIR, 90);
   }
 
   const clock = new THREE.Clock();
-  let statsTick = 0;
-  let jumpBase = 0; // jumps from earlier sessions, the player counts this session's
   renderer.setAnimationLoop(() => {
     const dt = clock.getDelta();
-    if (playing && player.locked()) gameTime += dt; // the clock stops while paused
     const kick = player.update(dt);
-    if (stats && playing && player.locked()) {
-      const sp = player.speed();
-      const running = sp > config.speed + 0.5;
-      stats.add("play", dt);
-      if (sp > 0.2) stats.add(running ? "ran" : "walked", sp * dt);
-      if (running) stats.add("sprint", dt);
-      if (torch.isHeld()) stats.add("torch", dt);
-      if (inVillage) {
-        if (now.day < 0.3) stats.add("night", dt);
-        if (now.rain > 0.3) stats.add("rain", dt);
-        if (now.fog > 0.3) stats.add("fog", dt);
-        stats.max("highest", player.height());
-      }
-      stats.data.jumps = Math.max(stats.data.jumps, jumpBase + player.jumps());
-      if ((statsTick += dt) > 5) {
-        statsTick = 0;
-        stats.flush();
-      }
-    }
     const third = config.view === "third";
     if (third !== wasThird) {
       wasThird = third;
       avatar.visible = third;
-      torch.attach(third ? avatar : null);
     }
     if (third) {
       const p = player.pos();
@@ -460,12 +397,14 @@ async function start() {
       camera.updateProjectionMatrix();
     }
     sun.castShadow = settings.shadows && inVillage;
-    const fx = inVillage ? climate(dt) : {};
-    torch.update(clock.elapsedTime, dt, Math.min(1, player.speed() / config.speed));
+    if (inVillage) {
+      skyFx.update();
+      followSun();
+    }
     // Quests waiting for the player: their npcs and village doors glow. The radar shows the same items.
     const items = radarItems(game, mapId, npcs, doors, mapName);
     const pending = { npcs: pendingIds(game, npcs), doors: new Set(items.filter((i) => i.kind === "door" && i.pending).map((i) => `${Math.floor(i.x / CELL)},${Math.floor(i.z / CELL)}`)) };
-    world.update(clock.elapsedTime, { ...fx, player: player.pos(), pending }); // the player position lets npcs turn to look at them
+    world.update(clock.elapsedTime, { player: player.pos(), pending }); // the player position lets npcs turn to look at them
     look();
     if (playing)
       radar.draw({ grid: world.grid, items, px: player.pos().x, pz: player.pos().z, yaw: camera.rotation.y, radius: inVillage ? 28 : 14, t: clock.elapsedTime });
@@ -522,7 +461,7 @@ async function start() {
       quizStore,
       onSaved: () => applyEdits(base, data, quizStore.load()),
       // The saved game and the counters of one player, or null when the player has not saved yet.
-      progress: (id) => { const st = loadFor(id); return st ? progressRows(st, readStats(id)) : null; },
+      progress: (id) => { const st = loadFor(id); return st ? progressRows(st) : null; },
     }).render();
     document.getElementById("dashboard").hidden = false;
     document.getElementById("admin-out").onclick = () => {
@@ -532,12 +471,11 @@ async function start() {
     return;
   }
   stats = createStats();
-  jumpBase = stats.data.jumps;
   addEventListener("beforeunload", () => stats?.flush());
   const statsPanel = createStatsPanel(document.getElementById("stats-panel"), () => {
     const slots = listCheckpoints().filter(Boolean).length;
     return [
-      ...progressRows(game.state, stats.data),
+      ...progressRows(game.state),
       { head: "Account" },
       ["Player", accounts.displayName(user)],
       ["Character", settings.hero],
@@ -590,8 +528,8 @@ async function start() {
 }
 
 const pct = (a, b) => (a + b ? `${Math.round((a / (a + b)) * 100)}%` : "none yet");
-// Quest, Journey and Time rows from a game state and its lifetime counters. Used by the player's Stats and the admin's player view.
-function progressRows(st, d) {
+// Quest rows from a game state. Used by the player's Stats and the admin's player view.
+function progressRows(st) {
   const solved = vr(st, 1);
   const wrong = vr(st, 4);
   const boss = sw(st, 7) ? "Lord Glitch defeated" : sw(st, 8) ? "Lord Glitch won" : sw(st, 6) ? "Ready to fight" : "Not yet reached";
@@ -608,22 +546,6 @@ function progressRows(st, d) {
     ["Bug accuracy", pct(vr(st, 5), vr(st, 6))],
     ["Lord Glitch", boss],
     ["Boss spells missed", String(vr(st, 7))],
-    { head: "Journey" },
-    ["Distance walked", fmtDist(d.walked)],
-    ["Distance run", fmtDist(d.ran)],
-    ["Total distance", fmtDist(d.walked + d.ran)],
-    ["Highest point climbed", `${d.highest.toFixed(1)} m`],
-    ["Jumps", String(d.jumps)],
-    ["Villagers talked to", String(d.talks)],
-    ["Doors entered", String(d.doors)],
-    { head: "Time" },
-    ["Time played", fmtTime(d.play)],
-    ["Time sprinting", fmtTime(d.sprint)],
-    ["Torch lit", fmtTime(d.torch)],
-    ["After dark", fmtTime(d.night)],
-    ["Out in the rain", fmtTime(d.rain)],
-    ["Lost in the fog", fmtTime(d.fog)],
-    ["Sessions", String(d.sessions)],
   ];
 }
 

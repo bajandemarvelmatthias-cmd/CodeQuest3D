@@ -24,7 +24,7 @@ export const label = (code) => code.replace(/^Key|^Digit/, "");
 export const textMs = (s) => Math.round(100 / s.textSpeed); // ms per character, 4 gives 25
 
 // Escape opens the menu, Enter advances dialogue, digits pick answers: none can be bound. Space is free (jump), a dialogue freezes the player so it cannot jump.
-const RESERVED = /^(Escape|Enter|NumpadEnter|Tab|KeyT|KeyV|(Digit|Numpad)\d)$/; // T is the torch, V the camera
+const RESERVED = /^(Escape|Enter|NumpadEnter|Tab|KeyV|(Digit|Numpad)\d)$/; // V is the camera
 export const validKey = (c) => typeof c === "string" && /^[A-Za-z0-9]{1,16}$/.test(c) && !RESERVED.test(c);
 
 const num = (v, [lo, hi], d) => (Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d);

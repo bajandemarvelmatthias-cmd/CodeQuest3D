@@ -114,7 +114,6 @@
   #score { color: var(--gold); font-weight: 700; }
   #frags { color: var(--moss); font-weight: 700; }
   #objective { color: var(--parch); }
-  #envline { color: var(--parch2); font-size: 0.85rem; font-style: italic; }
   #radar-box { position: fixed; right: 1rem; top: 1rem; width: 180px; text-align: center; pointer-events: none; }
   #radar { width: 180px; height: 180px; display: block; border-radius: 50%; border: 4px double var(--gold); box-shadow: 0 0 0 2px var(--ink), 0 4px 14px rgba(0,0,0,0.7); }
   #radar-cap { margin-top: 0.6rem; padding: 0.2rem 0.6rem; background: rgba(26,18,8,0.88); border: 1px solid var(--gold2); border-radius: 2px; font-size: 0.85rem; color: var(--parch2); }
@@ -148,7 +147,7 @@
 <div id="fade" aria-hidden="true"></div>
 <div id="cross" aria-hidden="true"></div>
 <div id="prompt" role="status" aria-live="polite" hidden></div>
-<div id="hud"><div><span id="score"></span> · <span id="frags"></span></div><div id="objective"></div><div id="envline"></div></div>
+<div id="hud"><div><span id="score"></span> · <span id="frags"></span></div><div id="objective"></div></div>
 <div id="radar-box" hidden><canvas id="radar" width="360" height="360" role="img" aria-label="Radar. Gold marks are quests waiting."></canvas><div id="radar-cap" aria-live="off"></div></div>
 <div id="notice" role="alert" hidden></div>
 
@@ -178,7 +177,7 @@
   <p id="who"></p>
   <button id="logout" type="button" hidden>Switch account</button>
   <p id="title-msg" role="status"></p>
-  <small>WASD move · Mouse look · E interact · T torch · V camera · Esc pause · 1 to 4 pick an answer</small>
+  <small>WASD move · Mouse look · E interact · V camera · Esc pause · 1 to 4 pick an answer</small>
 </div>
 
 <div id="account" class="screen" hidden>
